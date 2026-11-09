@@ -30,7 +30,7 @@ pip install "bantham[hub]"     # + huggingface_hub, to fetch weights by repo id
 pip install "bantham[pandas]"  # + Window.from_frame
 ```
 
-Python 3.10–3.13. Weights are fetched from the Hugging Face Hub on first use and cached; pass a local path to `from_pretrained` for an air-gapped install.
+Python 3.11–3.14, on Linux, Windows and Apple Silicon (Intel Macs get the last onnxruntime that supports them). Weights are fetched from the Hugging Face Hub on first use and cached; pass a local path to `from_pretrained` for an air-gapped install.
 
 ## What the model sees
 

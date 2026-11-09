@@ -25,7 +25,7 @@ window to forecast runs without any released weights.
   test that would have failed before it.
 - The package depends on numpy and onnxruntime, and nothing else that is not
   optional. A new hard dependency needs a reason in the pull request.
-- Python 3.10 is the floor.
+- Python 3.11 is the floor, because that is where onnxruntime's wheels start.
 
 ## The contract
 

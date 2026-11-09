@@ -9,6 +9,8 @@ dist/
 venv/
 
 # Tooling
+# A library: contributors and CI resolve fresh; no lockfile is committed.
+poetry.lock
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/

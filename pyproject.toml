@@ -1,16 +1,14 @@
-[tool.poetry]
+[project]
 name = "bantham"
 version = "0.1.0"
 description = "digiLab's small zero-shot time-series foundation model for engineering and physical systems: probabilistic forecasts that respect hard constraints, served from ONNX."
 authors = [
-    "Tim Dodwell <tim@digilab.ai>",
-    "Andrew Corbett <andy@digilab.co.uk>",
+    { name = "Tim Dodwell", email = "tim@digilab.ai" },
+    { name = "Andrew Corbett", email = "andy@digilab.co.uk" },
 ]
 license = "Apache-2.0"
 readme = "README.md"
-homepage = "https://digilab.ai"
-repository = "https://github.com/digiLab-ai/bantham"
-documentation = "https://github.com/digiLab-ai/bantham/tree/main/docs"
+requires-python = ">=3.11,<3.15"
 keywords = [
     "time-series",
     "forecasting",
@@ -22,33 +20,40 @@ keywords = [
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering",
 ]
+dependencies = [
+    "numpy>=1.26",
+    # onnxruntime ships wheels for CPython 3.11-3.14 on Linux, Windows and Apple
+    # Silicon (macOS 14+). Intel Macs stop at 1.23.x, so they get that range.
+    "onnxruntime>=1.20; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "onnxruntime>=1.20,<1.24; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]
 
-# src layout, as the Uncertainty Engine. One distribution, one package.
-packages = [{ include = "bantham", from = "src" }]
-include = [{ path = "src/bantham/py.typed", format = ["sdist", "wheel"] }]
-
-[tool.poetry.dependencies]
-python = ">=3.10,<3.14"
-numpy = ">=1.26"
-onnxruntime = ">=1.17"
-
+[project.optional-dependencies]
 # Weights are fetched from the Hugging Face Hub when a repo id is given rather
 # than a local path. Optional so an air-gapped install carries no network code.
-huggingface-hub = { version = ">=0.23", optional = true }
+hub = ["huggingface-hub>=0.23"]
 # `Window.from_frame` only.
-pandas = { version = ">=2.0", optional = true }
+pandas = ["pandas>=2.0"]
 
-[tool.poetry.extras]
-hub = ["huggingface-hub"]
-pandas = ["pandas"]
+[project.urls]
+Homepage = "https://digilab.ai"
+Repository = "https://github.com/digiLab-ai/bantham"
+Documentation = "https://github.com/digiLab-ai/bantham/tree/main/docs"
+
+[project.scripts]
+bantham = "bantham.cli:main"
+
+# src layout, as the Uncertainty Engine. One distribution, one package.
+[tool.poetry]
+packages = [{ include = "bantham", from = "src" }]
+include = [{ path = "src/bantham/py.typed", format = ["sdist", "wheel"] }]
 
 [tool.poetry.group.dev.dependencies]
 # `onnx` builds the synthetic graphs the tests run the runtime against; the
@@ -58,11 +63,8 @@ pytest = ">=8.2"
 pytest-cov = ">=5.0"
 ruff = ">=0.8"
 
-[tool.poetry.scripts]
-bantham = "bantham.cli:main"
-
 [build-system]
-requires = ["poetry-core>=1.9"]
+requires = ["poetry-core>=2.0"]
 build-backend = "poetry.core.masonry.api"
 
 # ---------------------------------------------------------------------------
@@ -72,7 +74,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "D", "UP", "B"]
