@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Weights and data never live in the repo
+*.onnx
+!tests/fixtures/*.onnx
+weights/
+data/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use Bantham, please cite the technical report (arXiv identifier to follow) and this repository."
+title: "Bantham: a small zero-shot time-series foundation model for engineering and physical systems"
+type: software
+authors:
+  - family-names: Dodwell
+    given-names: Tim
+    affiliation: "digiLab; University of Bristol"
+  - family-names: Corbett
+    given-names: Andrew
+    affiliation: "digiLab"
+repository-code: "https://github.com/digiLab-ai/bantham"
+url: "https://digilab.ai"
+license: Apache-2.0
+version: 0.1.0
+date-released: 2026-11-08
+keywords:
+  - time series
+  - forecasting
+  - foundation model
+  - probabilistic forecasting
+  - uncertainty quantification
+# preferred-citation: filled in when the report is on arXiv

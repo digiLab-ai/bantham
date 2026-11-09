@@ -1,0 +1,80 @@
+# The ONNX contract
+
+A released Bantham graph is a plain ONNX file. This package is one client of it;
+anything that runs ONNX — a Java service, a C++ controller, a browser — can serve
+Bantham by honouring the contract below. The reference implementation of the
+preprocessing is `bantham.scaling` and `bantham.tokens`; of the postprocessing,
+`ScaledWindows.quantiles_to_series_units` and `paths_to_series_units`.
+
+Dimensions: `n` windows, `C` channels, `T` target channels, `L` context steps,
+`H` horizon steps, `P = (L + H) / patch` tokens per channel, `Q` quantile levels,
+`K` sample paths.
+
+## Metadata
+
+The graph's `metadata_props` carry its spec. A `config.json` beside the graph with
+the same keys is the fallback for tooling that cannot read ONNX metadata.
+
+| key               | type         | meaning                                              |
+|-------------------|--------------|------------------------------------------------------|
+| `name`            | str          | model name                                           |
+| `context_length`  | int          | `L`                                                  |
+| `horizon`         | int          | `H`                                                  |
+| `patch`           | int          | steps per token; divides `L` and `L + H`             |
+| `quantile_levels` | JSON list    | the `Q` levels, ascending, in output order           |
+| `reference_scale` | float        | added in quadrature to each channel's context spread |
+| `num_paths`       | int          | default `K`; 0 when the graph has no path lane       |
+| `channel_agnostic`| bool         | one set of weights for any `C`                       |
+| `parameters`      | int          | parameter count (informational)                      |
+
+## Inputs
+
+| name      | dtype   | shape            | meaning                                                                 |
+|-----------|---------|------------------|-------------------------------------------------------------------------|
+| `tokens`  | float32 | `(n, C, P, 2·patch)` | each token: `patch` scaled values then `patch` observed flags (0/1)  |
+| `roles`   | int64   | `(C,)`           | 0 target, 1 past-only, 2 known-future                                   |
+| `floor`   | float32 | `(n, T)`         | lower bound per target, in **scaled** units; `-inf` for none            |
+| `ceiling` | float32 | `(n, T)`         | upper bound per target, in scaled units; `+inf` for none                |
+| `eps`     | float32 | `(n, K, …)`      | standard-normal draws for the path lane (path-lane graphs only)         |
+| `noise`   | float32 | `(n, K, …)`      | standard-normal draws injected inside the recursion (if the graph takes them) |
+
+`tokens` are built as follows. For each window and channel, with the context rows
+`x[0:L]`: `loc = mean(observed context values)`, `scale = sqrt(var(observed
+context values) + reference_scale²)` (population variance; a channel with no
+observed context value takes `loc = 0`, `scale = reference_scale`). Then
+`scaled = (x − loc) / scale`; the *visible* mask is the observed mask with the
+horizon rows of every channel but the known-future ones set to false; values are
+zeroed where not visible; and `(n, L + H, C)` values and flags are folded into
+`(n, C, P, 2·patch)` tokens, values first. `floor = (lower − loc) / scale` and
+`ceiling = (upper − loc) / scale` for the target channels.
+
+The symbolic dimension names in `eps` and `noise` (`n`, `K`, `T`, `H`, `C`…) are
+how this package sizes the draws; a graph that uses other names should give them
+concrete values or name them from that set.
+
+## Outputs
+
+| name        | dtype   | shape           | meaning                                                            |
+|-------------|---------|-----------------|--------------------------------------------------------------------|
+| `quantiles` | float32 | `(n, T, H, Q)`  | the quantile lane in scaled units; levels never cross              |
+| `paths`     | float32 | `(n, K, T, H)`  | sample paths in scaled units, each inside `[floor, ceiling]`       |
+| `scores`    | float32 | `(n, …)`        | the score heads (optional; meaning documented with each release)   |
+
+Back to the series' units: `quantiles · scale[target] + loc[target]`, and the same
+for `paths`.
+
+## Guarantees a client can rely on
+
+- `quantiles` are monotone in the level for every point.
+- Every value of `paths` lies within the floor and ceiling passed in.
+- The graph is deterministic given its inputs; all randomness enters through
+  `eps` and `noise`, so a seed is a seed.
+- Only `tokens`, `roles`, `floor` and `ceiling` are needed for the quantile lane;
+  a client that wants no paths may skip the `paths` output (and must still feed
+  `eps` of any valid shape if the graph declares it).
+
+## Versioning
+
+The contract is versioned with the package: a change to an input or output name,
+dtype or shape is a major version. New optional inputs, outputs or metadata keys
+are minor.
