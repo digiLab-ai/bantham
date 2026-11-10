@@ -40,21 +40,30 @@ The inputs and outputs are a documented contract:
 
 ```python
 import bantham
+from bantham.events import above
+
 model = bantham.Forecaster.from_pretrained("digiLab-ai/bantham")
-fc = model.forecast(window, roles=["target", "future"], lower=[0.0, None])
-fc.median, fc.interval(0.9), fc.paths
+fc = model.forecast(context, prediction_length=64, known_covariates=schedule, floor=0.0)
+fc.median, fc.interval(0.9), fc.paths                # (B, V, H), a band, (B, S, V, H) joint paths
+fc.prob(above(0, 80.0).for_at_least(6))              # P(six consecutive steps above 80)
 ```
+
+The same calls as Timestral (`forecast(context, prediction_length, observation_mask,
+past_covariates, known_covariates)`) and Chronos-2 (`predict_quantiles`, `predict_df`);
+a GluonTS predictor for GIFT-Eval. Docs: quickstart, inputs, events, constraints, the
+maximum-entropy tilt, migrating, in the GitHub repo.
 
 ## Model
 
 | | |
 |---|---|
 | parameters | ~1.2M |
-| context length | lands with the weights |
-| horizon | lands with the weights |
-| outputs | quantiles at fixed levels; sample paths; score heads |
-| channels | any number, any mix of roles |
-| runtime | ONNX Runtime, CPU |
+| context length | 512 steps |
+| horizon | 64 steps per pass; longer horizons roll out along the sample paths |
+| outputs | quantiles at eleven levels (0.05, 0.1, 0.2, …, 0.9, 0.95); joint sample paths; score heads |
+| channels | any number of targets, past-only and known-future covariates |
+| bounds | a floor and ceiling per target, enforced inside the graph |
+| runtime | ONNX Runtime, CPU (no PyTorch) |
 
 A two-lane recursive forecaster: a quantile lane for a one-pass forecast and a
 path lane that draws sample paths, both from one set of weights. Every window is
@@ -79,8 +88,9 @@ Numbers land with the weights.
 
 Bantham is built for engineering and physical series — sensors on assets, process
 variables, environmental measurements — sampled on a regular grid. It is a
-zero-shot model: it has not seen your asset. It forecasts up to its horizon in one
-pass. It does not read timestamps, holidays or text. It should not be the only
+zero-shot model: it has not seen your asset. It forecasts 64 steps in one pass and
+rolls longer horizons out along its sample paths. It does not read timestamps,
+holidays or text (the calendar reaches it only as a known covariate). It should not be the only
 thing between a forecast and a safety decision; see the note on the Uncertainty
 Engine in the repository's README.
 

@@ -1,77 +1,129 @@
 # Quickstart
 
+## Install
+
 ```sh
-pip install "bantham[hub]"
+pip install "bantham[hub,pandas]"
 ```
 
-## One window
+The core needs only numpy and onnxruntime (`pip install bantham`). The extras add what particular features need: `hub` fetches weights from the Hugging Face Hub by repo id, `pandas` is for `build_context` and `predict_df`, `gluonts` for `to_gluonts_predictor`, and `notebook` for the example notebook (matplotlib, onnx, ipykernel).
+
+Python 3.11–3.14 on Linux, Windows and Apple Silicon (Intel Macs get the last onnxruntime that supports them). Weights are fetched from the Hugging Face Hub on first use and cached; pass a local `.onnx` path to `from_pretrained` for an air-gapped install.
+
+## A first forecast from arrays
 
 ```python
 import numpy as np
 import bantham
 
 model = bantham.Forecaster.from_pretrained("digiLab-ai/bantham")
-print(model)   # context, horizon, patch, quantile levels, whether it has a path lane
+print(model)   # context, native horizon, patch, quantile levels, whether it has a path lane
 
-# A pump: flow is the target, the speed setpoint is known ahead, the inlet
-# pressure is only observed up to now.
-L, H = model.spec.context_length, model.spec.horizon
-window = np.full((L + H, 3), np.nan)
-window[:L, 0] = flow[-L:]                 # history of the target
-window[:, 1] = setpoint[-(L + H):]        # history *and* the scheduled future
-window[:L, 2] = inlet_pressure[-L:]       # history only
+history = np.loadtxt("bearing_temp.csv")              # (T,) one series, NaN where missing
+fc = model.forecast(history, prediction_length=48, floor=0.0, seed=0)
 
+fc.median.shape          # (1, 1, 48)   series x targets x steps
+fc.quantiles.shape       # (1, 1, 48, 11)
+fc.paths.shape           # (1, 128, 1, 48)  joint sample paths, every one >= 0
+lo, hi = fc.interval(0.9)
+```
+
+`context` can be `(T,)`, `(B, T)` or `(B, V, T)`: `B` series, `V` targets forecast jointly. Only the last `model.max_context` steps are read; a shorter history is padded. `prediction_length` is any length — beyond `model.native_horizon` the paths are rolled out, each continuing from its own history ([details](runtime.md)).
+
+## With covariates
+
+```python
 fc = model.forecast(
-    window,
-    roles=["target", "future", "past"],
-    lower=[0.0, None, None],              # flow is never negative
-    seed=0,
+    context,                         # (B, V, T) the targets' history
+    prediction_length=48,
+    past_covariates=inlet_pressure,  # (B, Cp, T)      observed up to now only
+    known_covariates=setpoint,       # (B, Ck, T + 48) known over the horizon too
+    floor=[0.0, None],               # per target; or (B, V) per series and target
+    ceiling=rated,
 )
-
-fc.median[0, 0]            # (H,)   median flow over the horizon
-lo, hi = fc.interval(0.9)  # (1, 1, H) each: the central 90% interval
-fc.paths[0, :, 0]          # (n_paths, H) sample paths, every one >= 0
-fc.scores                  # the graph's score heads, if it has them
 ```
 
-Pass only the history (`(L, channels)`) when nothing is known ahead; pass fewer than `L` rows and the window is left-padded with gaps.
-
-## A batch
-
-Windows of one asset type (same channels, same roles, same bounds) batch along a leading axis:
+## From a DataFrame
 
 ```python
-batch = np.stack([window_a, window_b, window_c])    # (3, L + H, 3)
-fc = model.forecast(batch, roles=["target", "future", "past"], lower=[0.0, None, None])
-fc.quantiles.shape        # (3, 1, H, n_levels)
+from bantham import build_context
+
+ctx = build_context(
+    df, target=["flow", "level"], past=["rain_obs"], known=["rain_fcst"],
+    id_column="site", timestamp_column="time", prediction_length=48,
+    future_df=rain_forecast, calendar=True, infer_floor=True,
+)
+print(ctx.describe())
+fc = model.forecast(ctx)         # a Context unpacks itself; ctx.future_timestamps labels the result
 ```
 
-Or build `Window` objects — handy with pandas — and `stack` them:
+Or go straight from a long DataFrame to a long DataFrame, Chronos-2 style:
 
 ```python
-w = bantham.Window.from_frame(df, targets=["flow"], future=["setpoint"], lower={"flow": 0.0})
-fc = model.forecast(w)
+out = model.predict_df(df, future_df=rain_forecast, prediction_length=48,
+                       id_column="site", timestamp_column="time", target=["flow", "level"])
 ```
+
+## Ask a question
+
+Quantiles say how high it could be at 14:00. The joint paths say whether it will *stay* high, whether two things happen at once, and when:
+
+```python
+from bantham.events import above, below, peak
+
+fc.prob(above("flow", 120))                       # P(over 120 at some step), per series
+fc.prob(above("flow", 120).for_at_least(3))       # ... for three consecutive steps
+fc.prob(above("flow", 120) & below("level", 0.2)) # both at the same step
+fc.prob(peak("level") > 2.5)                      # a feature of the whole path
+fc.prob_by(above("level", 2.5))                   # (B, H) P(it has happened by step h)
+```
+
+Names come from the `Context`'s targets (or `target_names=`); plain indices (`above(0, 120)`) work for arrays. See [Events](events.md).
 
 ## Tailor the forecast to the asset
 
 ```python
-# Tighten the limits after the fact; the paths are rate-limited from the last reading.
+# Tighten the limits after the fact; rate-limit the paths from the last reading.
 fc = fc.constrain(upper=[tank_volume], max_change=[max_pump_ramp])
 
-# Fold in what you know: the alarm limit is exceeded 2% of the time at this site.
-tilted, info = fc.tilt([bantham.exceedance(target=0, step=H - 1, threshold=alarm, probability=0.02)])
-tilted.path_quantiles([0.05, 0.5, 0.95])   # read the corrected cloud
+# Fold in what the site knows: the alarm is exceeded on 2% of shifts here.
+from bantham import event_probability
+tilted, info = fc.tilt([event_probability(above("flow", alarm), 0.02)])
+tilted.prob(above("flow", alarm))            # 0.02
+tilted.path_quantiles([0.05, 0.5, 0.95])     # the corrected cloud
 info.ess                                     # how many paths the tilt is still worth
 ```
+
+See [Hard constraints](constraints.md) and [The maximum-entropy tilt](maxent.md).
 
 ## Score it
 
 ```python
-y = actual_flow[:H].reshape(1, 1, H)
+y = actual[None, None, :48]                                 # (B, V, H)
 bantham.crps(fc.paths, y).mean()
 bantham.pinball(fc.quantiles, fc.levels, y).mean()
-bantham.coverage(lo, hi, y).mean()           # should be about 0.9
+bantham.coverage(lo, hi, y).mean()                          # about 0.9
+bantham.skill(crps_bantham_by_set, crps_seasonal_naive_by_set)   # % better than the baseline
+```
+
+`backtest_windows` cuts rolling origins out of one long record so you can score a few hundred of them before you trust the model on your data ([inputs](inputs.md#checking-a-setup-backtest_windows)).
+
+## Before the weights are out
+
+`bantham.synthetic.persistence_graph` writes a stand-in graph with the real model's
+inputs, outputs and metadata (it needs `onnx`: `pip install "bantham[notebook]"`).
+It forecasts the way an engineer would without a model — the last observed value,
+or with `period` set, yesterday's shape shifted to start from it (seasonal-naive
+with level adjustment) — with a spread growing like √(lead time). It is for
+exercising the plumbing and as the baseline, not for judging the model:
+
+```python
+from bantham import Forecaster
+from bantham.synthetic import default_spec, persistence_graph
+
+spec = default_spec(context_length=192, horizon=48, patch=8)
+graph = persistence_graph("stand-in.onnx", spec, period=96)  # 15-min data: one day
+model = Forecaster.from_pretrained(graph)
 ```
 
 ## From the shell

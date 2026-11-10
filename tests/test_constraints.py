@@ -18,6 +18,9 @@ def test_bounds_defaults_and_validation():
     assert lo[0] == 0.0 and lo[1] == -np.inf
     assert hi[0] == np.inf and hi[1] == 10.0
     assert Bounds(n_targets=3).lower == (-np.inf,) * 3
+    # arrays (as a Forecast carries them) are fine, NaN means no bound
+    arr = Bounds(np.array([0.0, -np.inf]), np.array([np.nan, 10.0]))
+    assert arr.lower == (0.0, -np.inf) and arr.upper == (np.inf, 10.0)
     with pytest.raises(ValueError):
         Bounds(lower=[1.0], upper=[1.0])
     with pytest.raises(ValueError):

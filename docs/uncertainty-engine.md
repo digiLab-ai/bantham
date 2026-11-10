@@ -34,6 +34,17 @@ engineers rather than data scientists.
 
 ## When to move
 
+| When you need to | The Uncertainty Engine adds |
+|---|---|
+| Reshape the predictive under a soft envelope or a problem-specific guide | guided inference-time reasoning inside the sampler, beyond projecting and reweighting |
+| Forecast a whole fleet continuously | managed deployment, scheduling, monitoring and alerting on events |
+| Trust it in a safety case | calibration reports, drift detection, validation evidence and an audit trail |
+| Fit it to your plant | per-asset fine-tuning, with your data kept in your environment |
+| Go bigger | the larger Bantham models |
+
+Code written against the open package carries over: the same `Forecaster` calls,
+the same events, the same constraints.
+
 If a Bantham forecast is going in front of a decision that matters — a maintenance
 call, a dispatch, a safety case — talk to us. The open package gets you a
 calibrated, admissible forecast today; the Engine is how that forecast earns the

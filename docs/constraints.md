@@ -7,7 +7,11 @@ its CRPS says. Bantham treats them as such.
 
 ## Inside the graph
 
-The floor and ceiling you pass with a window go into the graph in scaled units.
+```python
+fc = model.forecast(ctx, 48, floor=0.0, ceiling=rated)        # per target: floor=[0.0, None]; per series: (B, V) arrays
+```
+
+The floor and ceiling you pass go into the graph in scaled units.
 The path lane's head decodes every sample path and projects it onto
 `[floor, ceiling]` before it leaves the model, so the paths are admissible by
 construction — there is no post-hoc clip hiding a model that wanted to go
@@ -24,7 +28,7 @@ model:
 
 ```python
 fc = fc.constrain(
-    lower=[0.0],                 # per target channel, series units; None for none
+    lower=[0.0],                 # per target, series units; None for none; or a (B, V) array
     upper=[tank_volume],
     max_change=[max_ramp_rate],  # per step; applies to the sample paths
 )
@@ -41,6 +45,10 @@ fc = fc.constrain(
 
 `Forecast.violation_rate()` reports the fraction of forecast values outside the
 bounds the forecast carries, per target — a check that should read zero.
+
+Over a horizon longer than the model's native one, the bounds hold on every
+rolled-out step too: each shot of the rollout projects inside the graph as the
+first did ([long horizons](runtime.md)).
 
 ## What a projection does not do
 

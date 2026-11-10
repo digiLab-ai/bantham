@@ -43,32 +43,42 @@ possible, which is worth knowing.
 ## How
 
 ```python
-from bantham import exceedance, interval_coverage, mean_at, quantile_at
+from bantham import event_probability, expected, exceedance, mean_at
+from bantham.events import above, total
 
 tilted, info = fc.tilt([
-    exceedance(target=0, step=23, threshold=alarm, probability=0.02),
-    mean_at(target=0, step=0, value=last_reading),         # continuity with the present
+    event_probability(above("temp", alarm).for_at_least(4), 0.02),  # P(an hour over the alarm) = 2%
+    expected(total("energy", 0, 24), 410.0),                        # day-one energy = 410
+    mean_at(target=0, step=0, value=last_reading),                  # continuity with the present
 ])
 
-info.converged      # per window
+info.converged      # per series
 info.ess            # effective sample size: how many paths the cloud is still worth
 info.kl             # how far the tilt moved the cloud
-info.multipliers    # λ, one per constraint per window
+info.multipliers    # λ, one per constraint per series
 
-tilted.path_quantiles([0.05, 0.5, 0.95])    # quantiles of the corrected cloud
+tilted.prob(above("temp", alarm).for_at_least(4))   # 0.02
+tilted.path_quantiles([0.05, 0.5, 0.95])            # quantiles of the corrected cloud
 bantham.crps(tilted.paths, y, weights=tilted.weights)
 ```
 
-The built-in constraints pin a **mean** (`mean_at`), an **exceedance probability**
-(`exceedance`), a **quantile** (`quantile_at`, i.e. `P(x ≤ v) = q`) or an
-**interval's coverage** (`interval_coverage`) at one horizon step of one target.
-Any function of the paths is a valid feature: `Constraint(feature, target)` with
-`feature(paths) -> (n, n_paths)` — a feature of two targets, of a path's maximum
-over the horizon, of its mean over a shift.
+The constraints that read best are built from [events](events.md):
+`event_probability(event, p)` pins the probability of any event — a sustained
+exceedance, a joint condition, a peak over a level — and `expected(feature, value)`
+pins the expectation of any feature of the path (`peak`, `total`, `mean`, …).
+Variates are named by the forecast's `target_names`. The step-wise constructors
+pin a **mean** (`mean_at`), an **exceedance probability** (`exceedance`), a
+**quantile** (`quantile_at`, i.e. `P(x ≤ v) = q`) or an **interval's coverage**
+(`interval_coverage`) at one horizon step of one target. A target may be one
+number for every series or an array of one per series. Any function of the paths
+is a valid feature: `Constraint(feature, target)` with `feature(paths) -> (B, S)`
+over paths `(B, S, V, H)`.
 
 Keep an eye on the effective sample size. A tilt that moves a 64-path cloud to an
 ESS of 6 has met the constraint by leaning on six paths; it is exact, but the
-cloud now says less than it did. More paths, or a less extreme target, is the cure.
+cloud now says less than it did. More paths (`num_paths=512`), or a less extreme
+target, is the cure. `Forecast.resample` draws equal-weight paths from the tilted
+cloud for tools that expect plain samples.
 
 ## Where it stops
 

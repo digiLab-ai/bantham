@@ -9,13 +9,24 @@ stays within the ONNX contract.
 ```sh
 git clone https://github.com/digiLab-ai/bantham.git
 cd bantham
-poetry install --all-extras --with dev
-poetry run pre-commit install
-poetry run pytest
+make setup
+make test
 ```
 
-The tests build tiny ONNX graphs that honour the contract, so the whole path from
-window to forecast runs without any released weights.
+`make setup` refreshes the lock file, installs the package with the hub, pandas and
+notebook extras and the dev and docs tools, and builds the commit hooks (ruff and a
+few file checks). The hooks are built from PyPI even if your pip is pointed at a
+private index; `make setup HOOKS_INDEX=<url>` uses another. `make docs` serves the
+documentation site locally.
+
+Poetry keeps the virtualenv in `.venv` inside the project (`poetry.toml`), which is
+what the committed `.vscode/` settings point at, so VS Code is set up on open.
+
+The tests build tiny ONNX graphs from `bantham.synthetic` that honour the
+contract, so the whole path from history to forecast — including the rollout past
+the native horizon, the events and the tilt — runs without any released weights.
+If you change the notebook, re-execute it with `make notebook` so the committed
+outputs match (ruff leaves the notebook's formatting alone).
 
 ## Conventions
 
@@ -36,9 +47,9 @@ it as an issue first.
 
 ## Reporting
 
-Open an issue with a window that reproduces the problem (a small `.npy` is
-ideal), the roles, the model you loaded and the versions of `bantham`, `numpy`
-and `onnxruntime`.
+Open an issue with the inputs that reproduce the problem (a small `.npz` of the
+context and covariates is ideal), the call you made, the model you loaded and
+the versions of `bantham`, `numpy` and `onnxruntime`.
 
 ## Licence
 

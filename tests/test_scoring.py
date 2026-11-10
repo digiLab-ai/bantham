@@ -59,3 +59,19 @@ def test_pinball_and_intervals():
     assert interval_width(lo, hi)[0, 0, 0] == 2.0
     with pytest.raises(ValueError):
         pinball(q, [0.5], y)
+
+
+def test_skill_is_one_minus_geometric_mean_ratio():
+    from bantham import skill
+
+    assert skill([1.0, 1.0], [1.0, 1.0]) == 0.0
+    np.testing.assert_allclose(skill([0.5, 0.5], [1.0, 1.0]), 50.0)
+    # geometric, not arithmetic: halving on one set and doubling on another cancel
+    np.testing.assert_allclose(skill([0.5, 2.0], [1.0, 1.0]), 0.0)
+    assert skill([2.0], [1.0]) < 0.0
+    # a zero reference drops out instead of poisoning the mean
+    np.testing.assert_allclose(skill([0.5, 1.0], [1.0, 0.0]), 50.0)
+    with pytest.raises(ValueError):
+        skill([1.0, 2.0], [1.0])
+    with pytest.raises(ValueError):
+        skill([0.0], [0.0])

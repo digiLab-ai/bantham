@@ -36,6 +36,7 @@ ROLE_CODES: dict[str, int] = {"target": 0, "past": 1, "future": 2}
 #: Graph input names. See ``docs/onnx-contract.md``.
 INPUT_TOKENS = "tokens"
 INPUT_ROLES = "roles"
+INPUT_TARGETS = "targets"
 INPUT_FLOOR = "floor"
 INPUT_CEILING = "ceiling"
 INPUT_EPS = "eps"

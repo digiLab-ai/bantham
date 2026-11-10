@@ -14,9 +14,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pipx install poetry
-      - run: poetry install --all-extras --with dev
-      - run: poetry run ruff check src tests
-      - run: poetry run ruff format --check src tests
+      - run: poetry install --extras "hub pandas notebook" --with dev
+      - run: poetry run ruff check src tests examples
+      - run: poetry run ruff format --check src tests examples
 
   test:
     runs-on: ${{ matrix.os }}
@@ -31,5 +31,16 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pipx install poetry
-      - run: poetry install --all-extras --with dev
+      - run: poetry install --extras "hub pandas notebook" --with dev
       - run: poetry run pytest -m "not network" --cov=bantham --cov-report=term
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pipx install poetry
+      - run: poetry install --only docs --no-root
+      - run: poetry run mkdocs build --strict

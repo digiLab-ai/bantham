@@ -1,58 +1,88 @@
-# Inputs: windows, roles, gaps and bounds
+# Preparing inputs
 
-## A window
+## The four kinds of input
 
-A window is one asset's channels on one clock: a `(length, channels)` array in the
-series' own units, with `NaN` wherever a value is missing. Rows are consecutive
-steps at the asset's own sampling interval — Bantham has no notion of wall-clock
-time, only of steps, so resample to a regular grid first and leave gaps as `NaN`.
+| Input | Shape | Known over | Examples |
+|---|---|---|---|
+| `context` (the targets) | `(B, V, T)` | the past | flow and level at a gauge; temperature and vibration on a bearing |
+| `past_covariates` | `(B, Cp, T)` | the past only | observed rainfall, measured ambient temperature, an upstream sensor |
+| `known_covariates` | `(B, Ck, T + H)` | past and horizon | a weather forecast, planned load, setpoints, a tariff, the calendar |
+| `floor`, `ceiling` | scalar, `(V,)` or `(B, V)` | always | 0 for flows and powers; rated capacity; a tank's volume |
 
-`length` is one of two things:
+`B` series, `V` targets forecast jointly, `T` context steps (the last `model.max_context` are read), `H` horizon steps. `context` may also be `(T,)` or `(B, T)`; a covariate for a single series may be `(C, T)`. Missing values are `NaN` — do not fill them.
 
-- **`context_length`** — history only; nothing is known about the horizon.
-- **`context_length + horizon`** — history, plus the horizon rows of the channels
-  that are known ahead. The horizon rows of every other channel are ignored, so
-  leave them `NaN`.
+**Target or covariate?** If you want a forecast of it, or it moves with the thing you forecast, make it a target: targets are forecast jointly and their sample paths stay consistent with each other, so a function of two targets (a difference, a ratio, an efficiency) can be read off the paths. If it only explains the targets, make it a covariate — known-future if you will have its horizon values at forecast time, past-only otherwise.
 
-A shorter history (fewer than `context_length` rows) is accepted and left-padded
-with gaps. Any other length is an error, because it is ambiguous which rows are
-history and which are horizon.
+**Floor and ceiling.** Set them whenever physics gives you one. They go into the graph in scaled units and every sample path and quantile is projected onto them before it leaves the model, so the forecast near a limit is shaped by it rather than cut off afterwards ([constraints](constraints.md)).
 
-## Roles
+## From a DataFrame: `build_context`
 
-| role     | what the model reads                              | examples                                            |
-|----------|---------------------------------------------------|-----------------------------------------------------|
-| `target` | its history; forecast over the horizon            | flow, temperature, level, vibration RMS, demand     |
-| `past`   | its history only                                  | a second sensor, a derived state, an upstream value |
-| `future` | its history and its horizon rows                  | a setpoint, a schedule, a weather forecast, a tariff|
+```python
+from bantham import build_context
 
-At least one channel must be a target. Several targets are forecast jointly — the
-sample paths are joint draws across targets, so a function of two targets (a
-difference, a ratio, an efficiency) can be read off the paths consistently.
+ctx = build_context(
+    df,                                   # long: one row per (id, timestamp); or wide, with no id_column
+    target=["flow", "level"],
+    past=["rain_obs"],
+    known=["rain_fcst"],                  # needs future_df: the same columns, H rows per id
+    id_column="site", timestamp_column="time",
+    prediction_length=48, future_df=rain_forecast,
+    context_length=512,                   # keep the last 512 rows per id
+    calendar=True,                        # hour, weekday and day-of-year cycles as known covariates
+    infer_floor=True,                     # floor 0 where a target never went negative
+    ceiling=[None, 4.2],                  # per target (flow, level); or a (B, V) array
+)
+ctx.describe()            # '12 series x 2 targets x 512 steps (1.3% missing); past [...]; known [...]; ...'
+fc = model.forecast(ctx)  # the Context carries the covariates, the bounds, the horizon and the names
+ctx.future_timestamps     # (B, H), to label the forecast
+```
 
-## Gaps are gaps
+Series of different lengths are right-aligned at their own last timestamp and padded with `NaN`. The target names travel with the context, so events can say `above("flow", 120)`.
 
-Every token the model reads carries an observed flag beside each value, so a
-missing reading is seen as *missing*, not as zero and not as the previous value.
-Do not fill gaps before forecasting; the model is trained on them.
+## From arrays
+
+```python
+from bantham import stack_series, calendar_features, infer_bounds
+
+context = stack_series([pump_a, pump_b, pump_c])             # ragged (V, T_i) arrays -> (B, V, T), right-aligned
+known = calendar_features(timestamps, prediction_length=48)  # (2 x cycles, T + H) sine/cosine pairs
+floor, _ = infer_bounds(context)                             # (B, V): 0 where the history never went negative
+```
+
+`calendar_features` drops cycles too short for the sampling rate (no hour-of-day on daily data). Bantham itself reads steps, not timestamps; the calendar reaches it only as a known covariate, which is what this helper is for.
+
+## Messy timestamps: `regularise`
+
+```python
+clean = regularise(raw, timestamp_column="time", freq="15min", id_column="site")
+```
+
+One row per step per id. Missing steps become `NaN` and are left that way: every token the model reads carries an observed flag beside each value, so a gap is seen as *missing* — not as zero and not as the previous value. Interpolating only invents data.
+
+## Checking a setup: `backtest_windows`
+
+```python
+from bantham import backtest_windows, crps
+
+ctx, truth = backtest_windows(record, context_length=512, prediction_length=48, stride=48)
+fc = model.forecast(ctx, seed=0)
+crps(fc.paths, truth).mean()
+```
+
+Score a few hundred origins on your own data before you rely on it; `bantham.skill` turns a pair of per-set scores into the percentage improvement over the seasonal-naive baseline that the [benchmarks](benchmarks.md) report.
+
+## The window underneath
+
+`Forecaster.forecast` assembles, for each series, one **window**: `(context_length + native_horizon, channels)` in the series' units, the targets first, then the past-only covariates, then the known-future ones, each channel with a **role**:
+
+| role     | what the model reads                   |
+|----------|----------------------------------------|
+| `target` | its history; forecast over the horizon |
+| `past`   | its history only                       |
+| `future` | its history and its horizon rows       |
+
+The targets' and past covariates' horizon rows are hidden from the model whatever they hold. `Forecaster.forecast_window` takes such a window directly (with the roles, and a `Window` object wraps one), which is the right call when the window is already built — the CLI uses it — and the only call for a horizon longer than the native one is `forecast`, which rolls the paths out.
 
 ## Scale is handled for you
 
-Each channel of each window is centred on its observed context mean and divided
-by `sqrt(var_context + reference_scale**2)` before the model sees it, and the
-forecast is mapped back afterwards. `reference_scale` comes from the model's spec
-and keeps a flat channel on a sensible scale. There is nothing to configure; the
-point of recording it here is that the map is affine and monotone per channel, so
-
-- bounds given in the series' units pass through it exactly, and
-- a forecast's quantiles come back in the series' units with no approximation.
-
-A channel that is entirely missing in the context is centred on zero with scale
-`reference_scale`.
-
-## Bounds
-
-`lower` and `upper` take one entry per channel (``None`` for no bound) in the
-series' units. Only the target channels' bounds are used. They are passed to the
-graph, which keeps every sample path inside them, and recorded on the `Forecast`
-so `constrain()` can tighten them later. See [constraints.md](constraints.md).
+Each channel of each window is centred on its observed context mean and divided by `sqrt(var_context + reference_scale**2)` before the model sees it, and the forecast is mapped back afterwards. `reference_scale` comes from the model's spec and keeps a flat channel on a sensible scale. There is nothing to configure; the point of recording it here is that the map is affine and monotone per channel, so bounds given in the series' units pass through it exactly and a forecast's quantiles come back with no approximation. A channel that is entirely missing in the context is centred on zero with scale `reference_scale`.

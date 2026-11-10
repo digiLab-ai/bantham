@@ -1,0 +1,39 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Quickstart (stand-in weights)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/examples/quickstart.py",
+      "args": ["--synthetic"],
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Quickstart (released weights)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/examples/quickstart.py",
+      "args": ["--model", "digiLab-ai/bantham"],
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "bantham info (stand-in)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "bantham.cli",
+      "args": ["info", "${input:modelPath}"],
+      "console": "integratedTerminal"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "modelPath",
+      "type": "promptString",
+      "description": "Path to a .onnx file or a Hub repo id",
+      "default": "digiLab-ai/bantham"
+    }
+  ]
+}

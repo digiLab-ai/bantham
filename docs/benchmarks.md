@@ -45,6 +45,22 @@ running a pump needs.
 The `benchmarks/` directory will hold one script per collection, each writing a
 CSV of per-window scores from which every table here is built. Until then, the
 scoring functions themselves — `bantham.crps`, `bantham.pinball`,
-`bantham.coverage`, `bantham.interval_width`, `Forecast.violation_rate` — are the
-ones the scripts use, so a result computed with them on your own data is
-comparable with ours.
+`bantham.coverage`, `bantham.interval_width`, `bantham.skill`,
+`Forecast.violation_rate` — are the ones the scripts use, so a result computed
+with them on your own data is comparable with ours.
+
+The public harnesses run through the adapters, so a leaderboard number is one
+call away from the package:
+
+| Harness | Run with |
+|---|---|
+| GIFT-Eval, and anything built on GluonTS | `model.to_gluonts_predictor(prediction_length)` |
+| fev-bench | `bantham.adapters.fev.predict_fev_window` |
+| Chronos-2-style evaluation code | `model.predict_quantiles(inputs, prediction_length)` |
+| Your own record | `bantham.backtest_windows(record, context_length, prediction_length)` |
+
+```python
+predictor = model.to_gluonts_predictor(prediction_length=48, num_paths=128)
+for forecast in predictor.predict(test_data.input):
+    ...
+```

@@ -68,8 +68,10 @@ class Bounds:
                 elif len(b) != n:
                     raise ValueError(f"{name} has {len(b)} entries; expected {n}")
         assert n is not None
-        lo = tuple(-np.inf if b is None else float(b) for b in (lower or [None] * n))
-        hi = tuple(np.inf if b is None else float(b) for b in (upper or [None] * n))
+        lower = [None] * n if lower is None else list(lower)
+        upper = [None] * n if upper is None else list(upper)
+        lo = tuple(-np.inf if b is None or np.isnan(b) else float(b) for b in lower)
+        hi = tuple(np.inf if b is None or np.isnan(b) else float(b) for b in upper)
         if any(a >= b for a, b in zip(lo, hi, strict=True)):
             raise ValueError("every lower bound must sit below its upper bound")
         object.__setattr__(self, "lower", lo)
@@ -230,7 +232,7 @@ def violation_rate(
     values : ndarray
         Quantiles ``(n, n_targets, horizon, n_levels)`` or paths
         ``(n, n_paths, n_targets, horizon)``.
-    lower, upper : ndarray of shape (n_targets,)
+    lower, upper : ndarray of shape (n_targets,) or (n, n_targets)
         Floor and ceiling; ``-inf``/``inf`` for none.
     target_axis : int
         Which axis of ``values`` indexes the target channels (1 for quantiles,
@@ -241,8 +243,13 @@ def violation_rate(
     ndarray of shape (n_targets,)
         The violation rate per target channel, over everything else.
     """
-    v = np.moveaxis(np.asarray(values, dtype=np.float64), target_axis, 0)
-    lo = np.asarray(lower, dtype=np.float64).reshape(-1, *([1] * (v.ndim - 1)))
-    hi = np.asarray(upper, dtype=np.float64).reshape(-1, *([1] * (v.ndim - 1)))
-    bad = (v < lo) | (v > hi)
-    return bad.reshape(v.shape[0], -1).mean(axis=1)
+    v = np.asarray(values, dtype=np.float64)
+    n_targets = v.shape[target_axis]
+    lo = _broadcast(lower, n_targets, "lower")
+    hi = _broadcast(upper, n_targets, "upper")
+    # Bring the bounds to (n, n_targets, 1, ...) against values with the window
+    # axis first and the target axis second.
+    v = np.moveaxis(v, target_axis, 1)
+    tail = (1,) * (v.ndim - 2)
+    bad = (v < lo.reshape(*lo.shape, *tail)) | (v > hi.reshape(*hi.shape, *tail))
+    return np.moveaxis(bad, 1, 0).reshape(n_targets, -1).mean(axis=1)

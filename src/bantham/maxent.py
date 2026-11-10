@@ -45,7 +45,9 @@ __all__ = [
     "InfeasibleConstraint",
     "TiltResult",
     "effective_sample_size",
+    "event_probability",
     "exceedance",
+    "expected",
     "interval_coverage",
     "mean_at",
     "quantile_at",
@@ -53,8 +55,12 @@ __all__ = [
     "weighted_quantiles",
 ]
 
-Feature = Callable[[np.ndarray], np.ndarray]
-"""Maps paths ``(n, n_paths, n_targets, horizon)`` to a feature ``(n, n_paths)``."""
+Feature = Callable[..., np.ndarray]
+"""Maps paths ``(n, n_paths, n_targets, horizon)`` to a feature ``(n, n_paths)``.
+
+A *named* feature (see :class:`Constraint`) takes the target names as a second
+argument, so it can refer to a target as ``"temp"`` rather than ``0``.
+"""
 
 
 class InfeasibleConstraint(ValueError):
@@ -69,16 +75,55 @@ class Constraint:
     ----------
     feature : callable
         Maps paths of shape ``(n, n_paths, n_targets, horizon)`` to a feature per
-        path, shape ``(n, n_paths)``.
-    target : float
-        The value the feature's weighted mean must take.
+        path, shape ``(n, n_paths)``. A named feature also takes the sequence of
+        target names (or ``None``) as a second argument.
+    target : float or ndarray of shape (n,)
+        The value the feature's weighted mean must take, for every window or
+        per window.
     name : str
         A label, for messages.
+    named : bool
+        Whether ``feature`` takes the target names as its second argument.
     """
 
     feature: Feature
-    target: float
+    target: float | np.ndarray
     name: str = "constraint"
+    named: bool = False
+
+    def evaluate(self, paths: np.ndarray, names=None) -> np.ndarray:
+        """Evaluate the feature on a batch of path clouds.
+
+        Parameters
+        ----------
+        paths : ndarray of shape (n, n_paths, n_targets, horizon)
+            Sample paths.
+        names : sequence of str, optional
+            The target names, for a named feature.
+
+        Returns
+        -------
+        ndarray of shape (n, n_paths)
+            The feature per path.
+        """
+        out = self.feature(paths, names) if self.named else self.feature(paths)
+        return np.asarray(out, dtype=np.float64)
+
+
+def _per_window(fn: Callable[..., np.ndarray]) -> Feature:
+    """Lift a per-window rule ``(n_targets, horizon, n_paths) -> (n_paths,)`` to a batch."""
+
+    def feature(paths: np.ndarray, names=None) -> np.ndarray:
+        # Paths arrive as (n, n_paths, n_targets, horizon); the events module
+        # reads one window as (n_targets, horizon, n_paths).
+        return np.stack(
+            [
+                np.asarray(fn(p.transpose(1, 2, 0), names), dtype=np.float64)
+                for p in paths
+            ]
+        )
+
+    return feature
 
 
 # -- the common constraints -------------------------------------------------------
@@ -196,6 +241,85 @@ def interval_coverage(
     )
 
 
+def event_probability(event, probability: float | np.ndarray) -> Constraint:
+    """Pin the probability of an event built with :mod:`bantham.events`.
+
+    Parameters
+    ----------
+    event : Event, Condition or callable
+        The event; a condition means "at some step of the horizon"; a plain
+        callable maps one window's paths ``(n_targets, horizon, n_paths)`` to
+        ``(n_paths,)`` booleans.
+    probability : float or ndarray of shape (n,)
+        The required probability, strictly inside (0, 1), for every window or
+        per window.
+
+    Returns
+    -------
+    Constraint
+        The constraint.
+
+    Examples
+    --------
+    >>> from bantham.events import above
+    >>> c = event_probability(above("temp", 80).for_at_least(6), 0.05)
+    """
+    from .events import as_event
+
+    for p in np.atleast_1d(np.asarray(probability, dtype=np.float64)):
+        _check_probability(float(p))
+    e = as_event(event)
+    return Constraint(
+        _per_window(lambda p, names: e(p, names)),
+        probability if np.ndim(probability) else float(probability),
+        f"P({e.label})={probability}",
+        named=True,
+    )
+
+
+def expected(feature, value: float | np.ndarray) -> Constraint:
+    """Pin the expectation of a feature of the path.
+
+    Parameters
+    ----------
+    feature : Feature or callable
+        A feature from :mod:`bantham.events` (``peak``, ``total``, ...), or a
+        plain callable mapping one window's paths ``(n_targets, horizon,
+        n_paths)`` to ``(n_paths,)``.
+    value : float or ndarray of shape (n,)
+        The expectation to hit, for every window or per window.
+
+    Returns
+    -------
+    Constraint
+        The constraint.
+
+    Examples
+    --------
+    >>> from bantham.events import total
+    >>> c = expected(total("energy", 0, 24), 410.0)
+    """
+    from .events import Feature as EventFeature
+
+    if isinstance(feature, EventFeature):
+        fn = feature
+        label = feature.label
+    elif callable(feature):
+
+        def fn(p, names=None):
+            return feature(p)
+
+        label = getattr(feature, "__name__", "feature")
+    else:
+        raise TypeError(f"not a feature: {feature!r}")
+    return Constraint(
+        _per_window(fn),
+        value if np.ndim(value) else float(value),
+        f"E[{label}]={value}",
+        named=True,
+    )
+
+
 def _check_probability(value: float) -> None:
     if not 0.0 < value < 1.0:
         raise ValueError("a probability constraint must lie strictly inside (0, 1)")
@@ -262,6 +386,7 @@ def tilt(
     constraints: Sequence[Constraint],
     *,
     weights: np.ndarray | None = None,
+    names: Sequence[str] | None = None,
     tol: float = 1e-8,
     max_iter: int = 100,
     ridge: float = 1e-12,
@@ -274,9 +399,12 @@ def tilt(
     paths : ndarray of shape (n, n_paths, n_targets, horizon) or (n_paths, n_targets, horizon)
         Sample paths in the series' units.
     constraints : sequence of Constraint
-        The constraints to satisfy. Each applies to every window.
+        The constraints to satisfy. Each applies to every window, with one target
+        for all or a target per window.
     weights : ndarray of shape (n, n_paths), optional
         Base weights; uniform when omitted.
+    names : sequence of str, optional
+        The target names, for constraints built from named events.
     tol : float
         Convergence tolerance on the largest absolute constraint residual.
     max_iter : int
@@ -308,10 +436,21 @@ def tilt(
         raise ValueError("give at least one constraint")
     n, k = p.shape[:2]
 
-    G = np.stack([np.asarray(c.feature(p), dtype=np.float64) for c in constraints], -1)
+    G = np.stack([c.evaluate(p, names) for c in constraints], -1)
     if G.shape != (n, k, len(constraints)):
         raise ValueError("every feature must return an array of shape (n, n_paths)")
-    c = np.asarray([c.target for c in constraints], dtype=np.float64)[None, :]
+    try:
+        c = np.stack(
+            [
+                np.broadcast_to(np.asarray(c.target, dtype=np.float64), (n,))
+                for c in constraints
+            ],
+            -1,
+        )
+    except ValueError as err:
+        raise ValueError(
+            "a constraint's target must be a scalar or one value per window"
+        ) from err
 
     if weights is None:
         logw0 = np.full((n, k), -np.log(k))
@@ -358,16 +497,21 @@ def tilt(
         d = G - m[:, None, :]
         cov = np.einsum("nk,nkj,nkl->njl", w, d, d) + ridge * eye
         step = np.linalg.solve(cov, r[..., None])[..., 0]
-        # Backtracking on the dual, per window.
+        # Backtracking on the dual, per window. Near the solution the decrease
+        # in the dual falls below floating-point resolution, so the Armijo test
+        # carries a slack of that size; a window whose residual is already small
+        # is in Newton's quadratic phase and takes the full step regardless.
         psi0 = logz - np.einsum("nj,nj->n", lam, c)
         slope = -np.einsum("nj,nj->n", r, step)
+        slack = 1e-12 * (1.0 + np.abs(psi0))
+        quadratic = residual < 1e-4
         t = np.ones(n)
         trial = lam.copy()
         for _ in range(40):
             trial = np.where(active[:, None], lam - t[:, None] * step, lam)
             _, logz_t = _weights(logw0, G, trial)
             psi_t = logz_t - np.einsum("nj,nj->n", trial, c)
-            ok = (psi_t <= psi0 + 1e-4 * t * slope) | ~active
+            ok = (psi_t <= psi0 + 1e-4 * t * slope + slack) | quadratic | ~active
             if ok.all():
                 break
             t = np.where(ok, t, t * 0.5)

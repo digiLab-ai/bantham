@@ -118,7 +118,7 @@ def _forecast(args: argparse.Namespace) -> int:
     upper = _bounds(args.upper, columns)
 
     model = Forecaster.from_pretrained(args.model)
-    fc = model.forecast(
+    fc = model.forecast_window(
         X,
         roles,
         lower=lower,

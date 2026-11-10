@@ -20,7 +20,7 @@ import numpy as np
 
 from .spec import encode_roles
 
-__all__ = ["ScaledWindows", "scale_windows", "bounds_array"]
+__all__ = ["ScaledWindows", "bounds_array", "bounds_matrix", "scale_windows"]
 
 
 @dataclass
@@ -39,7 +39,7 @@ class ScaledWindows:
         Each channel's ``sqrt(var_context + reference_scale**2)``.
     floor, ceiling : ndarray of shape (n, n_targets)
         The target channels' bounds in scaled units, ``-inf``/``inf`` for none.
-    lower, upper : ndarray of shape (n_targets,)
+    lower, upper : ndarray of shape (n, n_targets)
         The same bounds in the series' units.
     roles : ndarray of shape (channels,), int
         Role codes: 0 target, 1 past-only, 2 known-future.
@@ -138,7 +138,61 @@ def bounds_array(
     )
     if out.shape != (channels,):
         raise ValueError(f"{name} must have one entry per channel ({channels})")
-    return out
+    return np.where(np.isnan(out), default, out)
+
+
+def bounds_matrix(
+    bounds,
+    n: int,
+    channels: int,
+    *,
+    default: float,
+    name: str,
+) -> np.ndarray:
+    """Normalise a bound given in any of the accepted forms to ``(n, channels)``.
+
+    Parameters
+    ----------
+    bounds : None, float, sequence of float or None, or ndarray
+        ``None`` for no bound anywhere; a scalar for the same bound on every
+        channel of every window; one entry per channel (``None`` or NaN for no
+        bound on that channel), shared by every window; or an ``(n, channels)``
+        array with a bound per window and channel.
+    n : int
+        Number of windows.
+    channels : int
+        Number of channels.
+    default : float
+        The value standing for "no bound" (``-inf`` or ``inf``).
+    name : str
+        The argument's name, for the error message.
+
+    Returns
+    -------
+    ndarray of shape (n, channels)
+        The bounds as floats.
+    """
+    if bounds is None:
+        return np.full((n, channels), default, dtype=np.float64)
+    if np.ndim(bounds) == 0:
+        value = default if bounds is None or np.isnan(bounds) else float(bounds)
+        return np.full((n, channels), value, dtype=np.float64)
+    if np.ndim(bounds) == 1:
+        row = bounds_array(bounds, channels, default=default, name=name)
+        return np.broadcast_to(row[None, :], (n, channels)).copy()
+    if isinstance(bounds, np.ndarray):
+        out = bounds.astype(np.float64)
+    else:
+        out = np.array(
+            [[np.nan if b is None else float(b) for b in row] for row in bounds],
+            dtype=np.float64,
+        )
+    if out.shape != (n, channels):
+        raise ValueError(
+            f"{name} must be a scalar, one entry per channel ({channels}) or an "
+            f"array of shape ({n}, {channels}); got shape {out.shape}"
+        )
+    return np.where(np.isnan(out), default, out)
 
 
 def scale_windows(
@@ -163,9 +217,11 @@ def scale_windows(
         Steps of history.
     reference_scale : float
         The share added in quadrature to every channel's context spread.
-    lower, upper : sequence of float or None, optional
-        Each channel's floor and ceiling in the series' units. ``None`` for
-        no bound. Only the target channels' bounds are used.
+    lower, upper : float, sequence of float or None, or ndarray, optional
+        Each channel's floor and ceiling in the series' units: a scalar for
+        every channel, one entry per channel (``None`` for no bound), or an
+        ``(n, channels)`` array with a bound per window. Only the target
+        channels' bounds are used.
 
     Returns
     -------
@@ -210,12 +266,12 @@ def scale_windows(
     values = np.where(visible, scaled, 0.0)
 
     targets = np.flatnonzero(codes == 0)
-    lower_arr = bounds_array(lower, channels, default=-np.inf, name="lower")
-    upper_arr = bounds_array(upper, channels, default=np.inf, name="upper")
+    lower_arr = bounds_matrix(lower, n, channels, default=-np.inf, name="lower")
+    upper_arr = bounds_matrix(upper, n, channels, default=np.inf, name="upper")
     if np.any(lower_arr >= upper_arr):
         raise ValueError("every lower bound must sit below its upper bound")
-    floor = ((lower_arr[None, :] - loc) / scale)[:, targets]
-    ceiling = ((upper_arr[None, :] - loc) / scale)[:, targets]
+    floor = ((lower_arr - loc) / scale)[:, targets]
+    ceiling = ((upper_arr - loc) / scale)[:, targets]
 
     return ScaledWindows(
         values=values,
@@ -224,8 +280,8 @@ def scale_windows(
         scale=scale,
         floor=floor,
         ceiling=ceiling,
-        lower=lower_arr[targets],
-        upper=upper_arr[targets],
+        lower=lower_arr[:, targets],
+        upper=upper_arr[:, targets],
         roles=codes,
         targets=targets,
         context_length=int(context_length),

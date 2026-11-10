@@ -81,8 +81,8 @@ def test_cli_forecast_round_trip(graph_path, spec, tmp_path, rng):
     assert len(rows) == 4 * len(spec.quantile_levels)
     assert {r["channel"] for r in rows} == {"flow"}
     medians = [float(r["value"]) for r in rows if r["level"] == "0.5"]
-    expected = np.nanmean(np.where(np.arange(L) == 5, np.nan, flow))
-    assert medians[0] == pytest.approx(expected, rel=1e-4)
+    # the stand-in holds the last observed value (written with 5 decimals)
+    assert medians[0] == pytest.approx(round(float(flow[-1]), 5), rel=1e-4)
 
 
 def test_cli_rejects_unknown_columns(graph_path, tmp_path):

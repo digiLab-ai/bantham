@@ -24,7 +24,10 @@ htmlcov/
 weights/
 data/
 
-# Editors and OS
-.vscode/
+# Editors and OS (.vscode/ is tracked: it carries the shared workspace setup)
 .idea/
 .DS_Store
+.ipynb_checkpoints/
+
+# Docs build output
+site/

@@ -1,0 +1,4 @@
+# Keep the virtualenv inside the project as `.venv`, so VS Code (and anything
+# else) finds the interpreter and the Jupyter kernel without being told.
+[virtualenvs]
+in-project = true

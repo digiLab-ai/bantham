@@ -11,7 +11,7 @@ from collections.abc import Sequence
 
 import numpy as np
 
-__all__ = ["coverage", "crps", "interval_width", "pinball"]
+__all__ = ["coverage", "crps", "interval_width", "pinball", "skill"]
 
 
 def pinball(
@@ -137,3 +137,39 @@ def interval_width(lower: np.ndarray, upper: np.ndarray) -> np.ndarray:
         ``upper - lower``.
     """
     return np.asarray(upper, dtype=np.float64) - np.asarray(lower, dtype=np.float64)
+
+
+def skill(score: np.ndarray, reference: np.ndarray) -> float:
+    r"""Skill against a reference forecast, in percent.
+
+    .. math::
+
+        100 \left(1 - \exp \overline{\log (s_i / r_i)}\right)
+
+    — one minus the geometric mean of the score ratios, so each series or test set
+    counts the same whatever its units, and zero means "no better than the
+    reference". The reference is usually the seasonal naive forecast; the
+    benchmark protocol (``docs/benchmarks.md``) reports this number.
+
+    Parameters
+    ----------
+    score : array-like
+        The model's mean score (e.g. CRPS) per series or test set.
+    reference : array-like
+        The reference's mean score on the same cases, same order.
+
+    Returns
+    -------
+    float
+        The skill in percent; positive is better than the reference.
+    """
+    s = np.asarray(score, dtype=np.float64).ravel()
+    r = np.asarray(reference, dtype=np.float64).ravel()
+    if s.shape != r.shape:
+        raise ValueError("score and reference must have the same shape")
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratio = np.log(s / r)
+    ratio = ratio[np.isfinite(ratio)]
+    if ratio.size == 0:
+        raise ValueError("no finite score ratios")
+    return float(100.0 * (1.0 - np.exp(ratio.mean())))

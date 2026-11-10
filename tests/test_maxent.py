@@ -117,3 +117,14 @@ def test_weighted_quantiles_follow_the_weights():
     assert q[0, 0, 0, 0] == pytest.approx(2.5)
     assert weighted_quantiles(p, w, [0.01])[0, 0, 0, 0] == pytest.approx(2.0)
     assert weighted_quantiles(p, w, [0.99])[0, 0, 0, 0] == pytest.approx(3.0)
+
+
+def test_tilt_converges_tightly_on_indicator_features():
+    # A regression: near the solution the dual's decrease drops below float
+    # resolution and a naive line search stalls just above the tolerance.
+    rng = np.random.default_rng(11)
+    p = rng.normal(size=(1, 256, 2, 48))
+    threshold = float(np.quantile(p[0, :, 1, -1], 0.9))
+    res = tilt(p, [exceedance(1, 47, threshold, 0.25)], tol=1e-10)
+    assert res.converged.all()
+    assert res.residual.max() <= 1e-10

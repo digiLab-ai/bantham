@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Set up (poetry install)",
+      "type": "shell",
+      "command": "poetry install --all-extras --with dev",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Test",
+      "type": "shell",
+      "command": "poetry run pytest",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Lint",
+      "type": "shell",
+      "command": "poetry run ruff check src tests examples && poetry run ruff format --check src tests examples",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run the quickstart (stand-in weights)",
+      "type": "shell",
+      "command": "poetry run python examples/quickstart.py --synthetic",
+      "problemMatcher": []
+    }
+  ]
+}

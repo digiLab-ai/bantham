@@ -33,10 +33,11 @@ the same keys is the fallback for tooling that cannot read ONNX metadata.
 |-----------|---------|------------------|-------------------------------------------------------------------------|
 | `tokens`  | float32 | `(n, C, P, 2·patch)` | each token: `patch` scaled values then `patch` observed flags (0/1)  |
 | `roles`   | int64   | `(C,)`           | 0 target, 1 past-only, 2 known-future                                   |
+| `targets` | int64   | `(T,)`           | indices of the target channels, ascending (the released graphs take this; a graph may instead derive it from `roles`) |
 | `floor`   | float32 | `(n, T)`         | lower bound per target, in **scaled** units; `-inf` for none            |
 | `ceiling` | float32 | `(n, T)`         | upper bound per target, in scaled units; `+inf` for none                |
-| `eps`     | float32 | `(n, K, …)`      | standard-normal draws for the path lane (path-lane graphs only)         |
-| `noise`   | float32 | `(n, K, …)`      | standard-normal draws injected inside the recursion (if the graph takes them) |
+| `eps`     | float32 | `(n, K, noise_dim)` | one standard-normal draw per particle, entering the path lane's prompt |
+| `noise`   | float32 | `(n, K, S·M, T, Hp, d)` | standard-normal draws for the recursion: one `(T·Hp, d)` tensor per inner call, `S` outer steps × `M` inner cycles, `Hp = H / patch`, `d` the model width |
 
 `tokens` are built as follows. For each window and channel, with the context rows
 `x[0:L]`: `loc = mean(observed context values)`, `scale = sqrt(var(observed
@@ -48,9 +49,11 @@ zeroed where not visible; and `(n, L + H, C)` values and flags are folded into
 `(n, C, P, 2·patch)` tokens, values first. `floor = (lower − loc) / scale` and
 `ceiling = (upper − loc) / scale` for the target channels.
 
-The symbolic dimension names in `eps` and `noise` (`n`, `K`, `T`, `H`, `C`…) are
-how this package sizes the draws; a graph that uses other names should give them
-concrete values or name them from that set.
+The symbolic dimension names in `eps` and `noise` (`n`, `K`, `T`, `H`, `C`) are
+how this package sizes the draws; every other dimension is concrete in the graph.
+The released graphs carry `noise_dim`, `outer_steps`, `inner_cycles`, `d_model`,
+`path_noise`, `max_context` and `max_horizon` in their metadata as well, for the
+record.
 
 ## Outputs
 
@@ -58,7 +61,7 @@ concrete values or name them from that set.
 |-------------|---------|-----------------|--------------------------------------------------------------------|
 | `quantiles` | float32 | `(n, T, H, Q)`  | the quantile lane in scaled units; levels never cross              |
 | `paths`     | float32 | `(n, K, T, H)`  | sample paths in scaled units, each inside `[floor, ceiling]`       |
-| `scores`    | float32 | `(n, …)`        | the score heads (optional; meaning documented with each release)   |
+| `scores`    | float32 | `(n, 3)`        | the quantile lane's heads: predicted pinball loss (log space), convergence logit, coverage logit |
 
 Back to the series' units: `quantiles · scale[target] + loc[target]`, and the same
 for `paths`.
@@ -69,9 +72,12 @@ for `paths`.
 - Every value of `paths` lies within the floor and ceiling passed in.
 - The graph is deterministic given its inputs; all randomness enters through
   `eps` and `noise`, so a seed is a seed.
-- Only `tokens`, `roles`, `floor` and `ceiling` are needed for the quantile lane;
+- Only `tokens`, `roles`, `targets`, `floor` and `ceiling` feed the quantile lane;
   a client that wants no paths may skip the `paths` output (and must still feed
-  `eps` of any valid shape if the graph declares it).
+  `eps` and `noise` of a valid shape, with `K = 1`, if the graph declares them).
+- The model is geometry-agnostic up to `max_context` and `max_horizon`; one graph
+  fixes one geometry (`context_length`, `horizon`). A shorter history is left-padded
+  with gaps by this package; a shorter horizon is read off the front of the output.
 
 ## Versioning
 
