@@ -59,7 +59,7 @@ Poetry creates the virtualenv inside the project and the repo carries its `.vsco
 | `known_covariates` | `(B, Ck, T + H)` | past and horizon | a weather forecast, a schedule, the calendar |
 | `floor`, `ceiling` | scalar, `(V,)` or `(B, V)` | always | 0 for a flow; a rated capacity |
 
-Missing values are `NaN` and stay that way — the model is trained to see gaps, so a dropped sensor reading is a gap, not a zero. Every series is put on its own scale per channel before it reaches the model and mapped back afterwards, so nothing about units or magnitudes needs setting up, and bounds in the series' units travel through exactly. From a DataFrame:
+Missing values are `NaN` and stay that way — the model is trained to see gaps, so a dropped sensor reading is a gap, not a zero. Every channel is put on its own scale before it reaches the model and mapped back afterwards, so a forecast does not depend on units — volts or millivolts, kelvin or degrees Celsius give the same forecast — and bounds in the series' units travel through exactly ([inputs](docs/inputs.md#units-do-not-matter)). From a DataFrame:
 
 ```python
 from bantham import build_context

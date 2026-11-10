@@ -44,6 +44,7 @@ from .spec import (
     OUTPUT_PATHS,
     OUTPUT_QUANTILES,
     OUTPUT_SCORES,
+    SCALINGS,
     ModelSpec,
     Role,
 )
@@ -560,6 +561,12 @@ class Forecaster:
     ----------
     runtime : OnnxRuntime
         A loaded graph.
+    scaling : {"relative", "absolute"}, optional
+        How each window is put on its own scale (see :mod:`bantham.scaling`).
+        Defaults to what the graph's metadata says, which is ``"relative"``
+        unless it says otherwise: forecasts that do not depend on the series'
+        units. ``"absolute"`` reproduces the training-time map exactly, for
+        comparing with training evaluations.
 
     See Also
     --------
@@ -569,9 +576,12 @@ class Forecaster:
     supports_covariates = True
     supports_known_covariates = True
 
-    def __init__(self, runtime: OnnxRuntime) -> None:
+    def __init__(self, runtime: OnnxRuntime, *, scaling: str | None = None) -> None:
         self.runtime = runtime
         self.spec: ModelSpec = runtime.spec
+        self.scaling = self.spec.scaling if scaling is None else str(scaling)
+        if self.scaling not in SCALINGS:
+            raise ValueError(f"scaling must be one of {SCALINGS}; got {self.scaling!r}")
         for name in (INPUT_TOKENS,):
             if not runtime.has_input(name):
                 raise ValueError(
@@ -590,6 +600,7 @@ class Forecaster:
         providers: Sequence[str] | None = None,
         threads: int | None = None,
         cache_dir: str | Path | None = None,
+        scaling: str | None = None,
     ) -> Forecaster:
         """Load a released graph from disk or the Hugging Face Hub.
 
@@ -608,6 +619,9 @@ class Forecaster:
             Intra-op threads.
         cache_dir : str or Path, optional
             Where Hub downloads are cached.
+        scaling : {"relative", "absolute"}, optional
+            See :class:`Forecaster`. Leave it unset unless you are reproducing a
+            training-time evaluation.
 
         Returns
         -------
@@ -617,7 +631,9 @@ class Forecaster:
         if providers is None and device is not None and device.startswith("cuda"):
             providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
         path = resolve(source, revision=revision, cache_dir=cache_dir)
-        return cls(OnnxRuntime(path, providers=providers, threads=threads))
+        return cls(
+            OnnxRuntime(path, providers=providers, threads=threads), scaling=scaling
+        )
 
     # -- what the model is --------------------------------------------------------------------
 
@@ -651,7 +667,7 @@ class Forecaster:
         return (
             f"Forecaster({s.name}: context {s.context_length}, horizon {s.horizon}, "
             f"patch {s.patch}, levels {list(s.quantile_levels)}, "
-            f"paths={'yes' if self.has_paths else 'no'})"
+            f"paths={'yes' if self.has_paths else 'no'}, scaling={self.scaling})"
         )
 
     # -- the main call --------------------------------------------------------------------------
@@ -855,6 +871,7 @@ class Forecaster:
             roles,
             context_length=spec.context_length,
             reference_scale=spec.reference_scale,
+            scaling=self.scaling,
             lower=lower,
             upper=upper,
         )

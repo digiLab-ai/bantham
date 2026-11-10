@@ -67,8 +67,14 @@ maximum-entropy tilt, migrating, in the GitHub repo.
 
 A two-lane recursive forecaster: a quantile lane for a one-pass forecast and a
 path lane that draws sample paths, both from one set of weights. Every window is
-put on its own scale per channel before the model sees it, so there is nothing to
-configure for units or magnitudes.
+put on its own scale per channel before the model sees it, so a forecast does not
+depend on the series' units and there is nothing to configure.
+
+The weights were trained with a per-window scale whose floor was fixed in the
+series' own units (`sqrt(var + 0.5²)`), which squashes series that vary by much
+less than half a unit. The package serves them with a unit-free scale instead
+(the context's standard deviation times `sqrt(1 + 0.5²)`); `scaling="absolute"`
+restores the training map, for reproducing training-time evaluations.
 
 ## Training data
 

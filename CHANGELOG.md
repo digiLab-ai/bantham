@@ -52,12 +52,31 @@ input or output names, dtypes or shapes is a major version.
   on the forecaster; `device="cuda"` in `from_pretrained`.
 - `bantham.skill`: percentage improvement over a reference as one minus the
   geometric mean of score ratios, the benchmark protocol's aggregate.
+- `scaling` on `Forecaster.from_pretrained` (and `bantham forecast --scaling`, and
+  the graph metadata's `scaling` key): `"relative"`, the default, or `"absolute"`,
+  the map the released weights were trained with, for reproducing training-time
+  evaluations.
 - The documentation site (`mkdocs.yml`, `make docs`), with pages on reading a
   forecast, events, long horizons and migrating from Timestral, Chronos-2, TimesFM
   and Toto.
 
 ### Fixed
 
+- Forecasts no longer depend on the series' units. Windows were put on the
+  training map's scale, `sqrt(var + reference_scale²)` with the reference in the
+  series' own units, which squashes a series that varies by much less than half a
+  unit towards a flat line and returns a band in the wrong units: on the held-out
+  battery-ageing set (capacities moving by about 0.01 Ah within a window) the CRPS
+  was seven times what the same weights score on the same series in
+  milliampere-hours, and the docs' "scale is handled for you" was not true for
+  small-valued series.
+  The default is now unit-free, the context's standard deviation times
+  `sqrt(1 + reference_scale²)`: multiplying a series or a covariate by a constant,
+  or adding one, changes its forecast by exactly that, so held-out scores are
+  identical under any rescaling, as Timestral's are. Scaled inputs are clipped to
+  ±30 as in training, and a known-future covariate that is flat over the context is
+  measured against its whole known window, so a setpoint step reaches the model as
+  a step.
 - Outputs are snapped to the bounds in float64 after the graph's float32
   projection, so a violation rate reads exactly zero.
 - `Bounds` accepts arrays and NaN for "no bound", as a `Forecast` carries them.

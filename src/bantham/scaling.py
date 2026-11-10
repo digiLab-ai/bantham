@@ -1,11 +1,33 @@
-"""Put every window on its own scale, the way the model was trained to see it.
+r"""Put every window on its own scale before the model sees it.
 
-Each channel of a window is centred on its observed context mean and divided by
-``sqrt(var_context + reference_scale**2)``: the reference scale keeps a flat
-channel on a sensible scale instead of blowing it up. The map is affine and
-monotone in each channel, so a floor or ceiling in the series' units travels
-through it exactly, and a forecast in scaled units comes back through its inverse
-without approximation.
+Each channel of a window is centred on its observed context mean :math:`\mu` and
+divided by a scale :math:`s` fitted on the same context, in one of two ways:
+
+``"relative"`` (the default)
+    :math:`s = \sigma \sqrt{1 + \rho^2}`, where :math:`\sigma` is the context's
+    standard deviation and :math:`\rho` the model's ``reference_scale``. The map
+    is the same for a series in volts or in millivolts, so a forecast does not
+    depend on the series' units: multiply a series by any positive constant, or
+    add one to it, and its forecast is multiplied, or shifted, by exactly the
+    same amount.
+``"absolute"``
+    :math:`s = \sqrt{\sigma^2 + \rho^2}`, with :math:`\rho` in the series' own
+    units: the map the released models were trained with. Its behaviour depends
+    on the units — a series whose context varies by much less than :math:`\rho`
+    is squashed towards a flat line — so it is there to reproduce training-time
+    evaluations, not for new data.
+
+Either way the map is affine and monotone in each channel, so a floor or ceiling
+in the series' units travels through it exactly, and a forecast in scaled units
+comes back through its inverse without approximation. In ``"relative"`` scaling a
+channel with no variation at all in its context is scaled by a millionth of its
+level (by one if that is zero too), so it reads as flat — except a known-future
+channel, whose horizon is known: one that is flat over the context (a setpoint
+held steady) or missing from it takes its spread, and if it has no context its
+level too, from every row of it supplied, so a step after a quiet spell reaches
+the model as a step. Scaled values beyond :data:`CLIP` are clipped, as they were
+in training, so a spike or a scheduled step never reaches the model at a size it
+has not seen.
 
 Over the horizon only known-future covariates stay visible; the horizon rows of
 targets and past-only covariates are hidden from the model, whatever they hold.
@@ -18,9 +40,22 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .spec import encode_roles
+from .spec import SCALINGS, encode_roles
 
-__all__ = ["ScaledWindows", "bounds_array", "bounds_matrix", "scale_windows"]
+__all__ = [
+    "CLIP",
+    "RELATIVE_FLOOR",
+    "ScaledWindows",
+    "bounds_array",
+    "bounds_matrix",
+    "scale_windows",
+]
+
+CLIP = 30.0
+"""Scaled inputs are clipped to ``[-CLIP, CLIP]``, the range the model was trained on."""
+
+RELATIVE_FLOOR = 1e-6
+"""In ``"relative"`` scaling, a context spread below this share of the level counts as none."""
 
 
 @dataclass
@@ -36,7 +71,7 @@ class ScaledWindows:
     loc : ndarray of shape (n, channels)
         Each channel's context mean.
     scale : ndarray of shape (n, channels)
-        Each channel's ``sqrt(var_context + reference_scale**2)``.
+        Each channel's scale (see the module docstring).
     floor, ceiling : ndarray of shape (n, n_targets)
         The target channels' bounds in scaled units, ``-inf``/``inf`` for none.
     lower, upper : ndarray of shape (n, n_targets)
@@ -201,6 +236,8 @@ def scale_windows(
     *,
     context_length: int,
     reference_scale: float,
+    scaling: str = "relative",
+    clip: float | None = CLIP,
     lower: Sequence[float | None] | None = None,
     upper: Sequence[float | None] | None = None,
 ) -> ScaledWindows:
@@ -216,7 +253,15 @@ def scale_windows(
     context_length : int
         Steps of history.
     reference_scale : float
-        The share added in quadrature to every channel's context spread.
+        The share added in quadrature to every channel's context spread: a
+        fraction of that spread (``"relative"``) or an amount in the series'
+        units (``"absolute"``).
+    scaling : {"relative", "absolute"}
+        See the module docstring. ``"relative"`` makes forecasts independent of
+        the series' units.
+    clip : float or None
+        Scaled values are clipped to ``[-clip, clip]`` before they reach the
+        model; ``None`` turns that off.
     lower, upper : float, sequence of float or None, or ndarray, optional
         Each channel's floor and ceiling in the series' units: a scalar for
         every channel, one entry per channel (``None`` for no bound), or an
@@ -256,9 +301,40 @@ def scale_windows(
     loc = filled.sum(axis=1) / count
     centred = np.where(obs, ctx - loc[:, None, :], 0.0)
     var = (centred**2).sum(axis=1) / count
-    scale = np.sqrt(var + float(reference_scale) ** 2)
+    rho = float(reference_scale)
+    if scaling == "relative":
+        sd = np.sqrt(var)
+        flat = ~(sd > RELATIVE_FLOOR * np.abs(loc)) & (codes == 2)[None, :]
+        if flat.any():
+            # A known-future channel with no spread over the context (a setpoint
+            # held steady) or no context at all is measured against every row of
+            # it supplied: its horizon is known, and is the only spread it has.
+            # A step after a quiet spell then reaches the model as a step, not as
+            # a spike at the clip.
+            win = X[:, :, codes == 2]
+            wobs = ~np.isnan(win)
+            wcount = np.maximum(wobs.sum(axis=1), 1)
+            wloc = np.where(wobs, win, 0.0).sum(axis=1) / wcount
+            wvar = (np.where(wobs, win - wloc[:, None, :], 0.0) ** 2).sum(
+                axis=1
+            ) / wcount
+            empty = ~obs.any(axis=1)[:, codes == 2]
+            f_loc, f_sd = loc[:, codes == 2], sd[:, codes == 2]
+            f_flat = flat[:, codes == 2]
+            loc[:, codes == 2] = np.where(f_flat & empty, wloc, f_loc)
+            sd[:, codes == 2] = np.where(f_flat, np.maximum(f_sd, np.sqrt(wvar)), f_sd)
+        # A spread below a millionth of the level is floating-point noise; a
+        # channel with none at all (and a level of zero) is scaled by one.
+        sd = np.maximum(sd, RELATIVE_FLOOR * np.abs(loc))
+        scale = np.where(sd > 0, sd * np.sqrt(1.0 + rho**2), 1.0)
+    elif scaling == "absolute":
+        scale = np.sqrt(var + rho**2)
+    else:
+        raise ValueError(f"scaling must be one of {SCALINGS}; got {scaling!r}")
 
     scaled = (X - loc[:, None, :]) / scale[:, None, :]
+    if clip is not None:
+        scaled = np.clip(scaled, -float(clip), float(clip))
     observed = ~np.isnan(X)
     visible = observed.copy()
     future = codes == 2

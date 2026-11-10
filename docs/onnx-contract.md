@@ -22,7 +22,8 @@ the same keys is the fallback for tooling that cannot read ONNX metadata.
 | `horizon`         | int          | `H`                                                  |
 | `patch`           | int          | steps per token; divides `L` and `L + H`             |
 | `quantile_levels` | JSON list    | the `Q` levels, ascending, in output order           |
-| `reference_scale` | float        | added in quadrature to each channel's context spread |
+| `reference_scale` | float        | `ρ` in the preprocessing below                       |
+| `scaling`         | str          | `relative` (also when absent) or `absolute`: how `ρ` is read |
 | `num_paths`       | int          | default `K`; 0 when the graph has no path lane       |
 | `channel_agnostic`| bool         | one set of weights for any `C`                       |
 | `parameters`      | int          | parameter count (informational)                      |
@@ -40,14 +41,24 @@ the same keys is the fallback for tooling that cannot read ONNX metadata.
 | `noise`   | float32 | `(n, K, S·M, T, Hp, d)` | standard-normal draws for the recursion: one `(T·Hp, d)` tensor per inner call, `S` outer steps × `M` inner cycles, `Hp = H / patch`, `d` the model width |
 
 `tokens` are built as follows. For each window and channel, with the context rows
-`x[0:L]`: `loc = mean(observed context values)`, `scale = sqrt(var(observed
-context values) + reference_scale²)` (population variance; a channel with no
-observed context value takes `loc = 0`, `scale = reference_scale`). Then
-`scaled = (x − loc) / scale`; the *visible* mask is the observed mask with the
-horizon rows of every channel but the known-future ones set to false; values are
-zeroed where not visible; and `(n, L + H, C)` values and flags are folded into
-`(n, C, P, 2·patch)` tokens, values first. `floor = (lower − loc) / scale` and
-`ceiling = (upper − loc) / scale` for the target channels.
+`x[0:L]`: `loc` is the mean of the observed context values and `sd` their
+population standard deviation (`loc = 0`, `sd = 0` when none is observed). With
+`scaling = relative`:
+
+- a known-future channel whose `sd ≤ 1e-6·|loc|` (flat, or never observed, over
+  the context) takes `sd` from all its observed rows, context and horizon
+  together, and, when none of its context is observed, `loc` from them too;
+- `scale = max(sd, 1e-6·|loc|) · sqrt(1 + ρ²)`, or `scale = 1` where that is zero.
+
+With `scaling = absolute`, `scale = sqrt(sd² + ρ²)`, `ρ` in the series' units —
+the map the released weights were trained with; it depends on the units, so this
+package uses it only on request. Either way `ρ` is `reference_scale`. Then
+`scaled = clip((x − loc) / scale, −30, 30)`, the range seen in training; the
+*visible* mask is the observed mask with the horizon rows of every channel but
+the known-future ones set to false; values are zeroed where not visible; and
+`(n, L + H, C)` values and flags are folded into `(n, C, P, 2·patch)` tokens,
+values first. `floor = (lower − loc) / scale` and `ceiling = (upper − loc) / scale`
+for the target channels, unclipped.
 
 The symbolic dimension names in `eps` and `noise` (`n`, `K`, `T`, `H`, `C`) are
 how this package sizes the draws; every other dimension is concrete in the graph.

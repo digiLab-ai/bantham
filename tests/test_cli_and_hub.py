@@ -92,3 +92,25 @@ def test_cli_rejects_unknown_columns(graph_path, tmp_path):
         main(["forecast", str(src), "--model", str(graph_path), "--targets", "zz"]) == 2
     )
     assert main([]) == 1
+
+
+def test_cli_scaling_option(graph_path, spec, tmp_path, rng, capsys):
+    L = spec.context_length
+    src = tmp_path / "cell.csv"
+    capacity = 1.1 - 1e-3 * np.arange(L) / L + rng.normal(size=L) * 1e-4
+    src.write_text("capacity\n" + "\n".join(f"{v:.7f}" for v in capacity) + "\n")
+    widths = {}
+    for scaling in ("relative", "absolute"):
+        out = tmp_path / f"{scaling}.csv"
+        args = ["forecast", str(src), "--model", str(graph_path), "--horizon", "4"]
+        assert main([*args, "--scaling", scaling, "--out", str(out)]) == 0
+        with open(out, newline="") as fh:
+            rows = [r for r in csv.DictReader(fh) if r["step"] == "4"]
+        by_level = {r["level"]: float(r["value"]) for r in rows}
+        widths[scaling] = by_level["0.95"] - by_level["0.05"]
+    # a series varying by ~1e-4 of its units: the training map's band is in units
+    # of the reference scale, thousands of times wider than the unit-free one
+    assert widths["absolute"] > 100 * widths["relative"]
+    with pytest.raises(SystemExit):
+        main(["forecast", str(src), "--model", str(graph_path), "--scaling", "log"])
+    assert "invalid choice" in capsys.readouterr().err

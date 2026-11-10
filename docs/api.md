@@ -4,13 +4,13 @@ Every public object carries a numpy-style docstring; `help()` is the long form. 
 
 ## `bantham.Forecaster`
 
-- `Forecaster.from_pretrained(source="digiLab-ai/bantham", *, revision=None, device=None, providers=None, threads=None, cache_dir=None)` — a `.onnx` file, a directory holding `bantham.onnx`, or a Hub repo id.
+- `Forecaster.from_pretrained(source="digiLab-ai/bantham", *, revision=None, device=None, providers=None, threads=None, cache_dir=None, scaling=None)` — a `.onnx` file, a directory holding `bantham.onnx`, or a Hub repo id. `scaling` is `"relative"` (the default: forecasts do not depend on the series' units) or `"absolute"` (the map the weights were trained with, for reproducing training-time evaluations); see [inputs](inputs.md#units-do-not-matter).
 - `forecast(context, prediction_length=None, observation_mask=None, past_covariates=None, known_covariates=None, *, floor=None, ceiling=None, num_paths=None, seed=None, batch_size=256, target_names=None) -> Forecast` — Timestral's positional arguments; `context` is `(B, V, T)`, `(B, T)`, `(T,)` or a `Context`; any horizon.
 - `forecast_window(values, roles, *, lower=None, upper=None, horizon=None, num_paths=None, seed=None) -> Forecast` — one graph pass on an assembled window `(length, channels)`, a batch of them, or a `Window`.
 - `predict_quantiles(inputs, prediction_length, quantile_levels=(0.1, 0.5, 0.9), **kw) -> (quantiles, means)` — Chronos-2's call.
 - `predict_df(df, future_df=None, prediction_length=None, *, id_column="item_id", timestamp_column="timestamp", target="target", quantile_levels=(0.1, 0.5, 0.9), **kw) -> DataFrame` — Chronos-2 / AutoGluon's call.
 - `to_gluonts_predictor(prediction_length, num_paths=128, batch_size=256, **kw)` — a GluonTS predictor.
-- `spec: ModelSpec`, `runtime: OnnxRuntime`, `has_paths`; `quantile_levels`, `max_context`, `native_horizon`, `patch_size`, `supports_covariates`, `supports_known_covariates`.
+- `spec: ModelSpec`, `runtime: OnnxRuntime`, `scaling`, `has_paths`; `quantile_levels`, `max_context`, `native_horizon`, `patch_size`, `supports_covariates`, `supports_known_covariates`.
 
 ## `bantham.Forecast`
 
@@ -47,4 +47,4 @@ Conditions `above(v, x)`, `below(v, x)`, `between(v, lo, hi)`, `rises_by(v, amou
 
 ## Lower level
 
-`bantham.spec.ModelSpec` (the graph's metadata), `bantham.runtime.OnnxRuntime`, `bantham.scaling.scale_windows` / `ScaledWindows`, `bantham.tokens.patchify`, `bantham.windows.Window` / `stack`, `bantham.hub.resolve`, `bantham.synthetic.persistence_graph` / `default_spec`, and the CLI `bantham info` / `bantham forecast`.
+`bantham.spec.ModelSpec` (the graph's metadata), `bantham.runtime.OnnxRuntime`, `bantham.scaling.scale_windows` / `ScaledWindows` (`scaling="relative"` or `"absolute"`, `clip=30`), `bantham.tokens.patchify`, `bantham.windows.Window` / `stack`, `bantham.hub.resolve`, `bantham.synthetic.persistence_graph` / `default_spec`, and the CLI `bantham info` / `bantham forecast` (`--scaling`).

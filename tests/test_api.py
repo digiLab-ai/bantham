@@ -301,3 +301,51 @@ def test_fev_window_with_a_stand_in_task(model):
     assert set(out) == {"predictions", "0.1", "0.5", "0.9"}
     assert len(out["predictions"]) == 2 and out["predictions"][0].shape == (4,)
     np.testing.assert_allclose(out["predictions"][0], out["0.5"][0])
+
+
+@pytest.mark.parametrize("c, b", [(1e-3, 0.0), (1e-6, 0.0), (1e3, 5.0), (4.0, -250.0)])
+def test_forecasts_do_not_depend_on_units(model, series, c, b):
+    H = model.native_horizon + 5  # through a rollout too
+    T = series.shape[-1]
+    known = np.cos(np.arange(T + H) / 7.0)[None, None].repeat(2, 0)
+    base = model.forecast(
+        series, H, known_covariates=known, floor=[9.5, None], num_paths=8, seed=0
+    )
+    moved = model.forecast(
+        c * series + b,
+        H,
+        known_covariates=1e4 * known - 3.0,  # covariates in other units too
+        floor=[9.5 * c + b, None],
+        num_paths=8,
+        seed=0,
+    )
+    tol = 1e-5 * np.abs(base.quantiles).max()
+    np.testing.assert_allclose(
+        (moved.quantiles - b) / c, base.quantiles, rtol=1e-5, atol=tol
+    )
+    np.testing.assert_allclose((moved.paths - b) / c, base.paths, rtol=1e-5, atol=tol)
+    assert moved.violation_rate().tolist() == [0.0, 0.0]
+
+
+def test_absolute_scaling_reproduces_training_and_depends_on_units(graph_path, series):
+    H = 8
+    relative = Forecaster.from_pretrained(graph_path)
+    absolute = Forecaster.from_pretrained(graph_path, scaling="absolute")
+    assert relative.scaling == "relative" and absolute.scaling == "absolute"
+    assert "scaling=absolute" in repr(absolute)
+    small = 1e-3 * series
+    a = absolute.forecast(small, H, num_paths=0)
+    b = absolute.forecast(series, H, num_paths=0)
+    # a series varying by far less than the reference scale gets a band in the
+    # reference scale's units, not its own: wildly wider than the scaled copy
+    width_small = np.ptp(a.quantiles, axis=-1).mean() / 1e-3
+    width_big = np.ptp(b.quantiles, axis=-1).mean()
+    assert width_small > 3 * width_big
+    r = relative.forecast(small, H, num_paths=0)
+    np.testing.assert_allclose(
+        r.quantiles / 1e-3,
+        relative.forecast(series, H, num_paths=0).quantiles,
+        rtol=1e-5,
+    )
+    with pytest.raises(ValueError, match="scaling"):
+        Forecaster.from_pretrained(graph_path, scaling="log")

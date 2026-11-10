@@ -11,10 +11,69 @@ def test_each_channel_on_its_own_scale(rng):
     s = scale_windows(X, ["target", "future"], context_length=L, reference_scale=0.5)
     ctx = X[:, :L]
     np.testing.assert_allclose(s.loc, ctx.mean(axis=1))
-    np.testing.assert_allclose(s.scale, np.sqrt(ctx.var(axis=1) + 0.25))
-    # scaled context has zero mean per channel
+    # relative (the default): the context's own spread, times sqrt(1 + 0.5**2)
+    np.testing.assert_allclose(s.scale, ctx.std(axis=1) * np.sqrt(1.25))
+    # scaled context has zero mean per channel and the same spread on both
     scaled_ctx = s.values[:, :L]
     np.testing.assert_allclose(scaled_ctx.mean(axis=1), 0.0, atol=1e-12)
+    np.testing.assert_allclose(scaled_ctx.std(axis=1), 1 / np.sqrt(1.25))
+    # absolute: 0.5 in the series' units, the training map
+    a = scale_windows(
+        X,
+        ["target", "future"],
+        context_length=L,
+        reference_scale=0.5,
+        scaling="absolute",
+    )
+    np.testing.assert_allclose(a.scale, np.sqrt(ctx.var(axis=1) + 0.25))
+    # ... which squashes the small channel towards a flat line
+    assert a.values[:, :L, 1].std() < 0.05 < a.values[:, :L, 0].std()
+    with pytest.raises(ValueError, match="scaling"):
+        scale_windows(
+            X,
+            ["target", "future"],
+            context_length=L,
+            reference_scale=0.5,
+            scaling="log",
+        )
+
+
+@pytest.mark.parametrize(
+    "c, b", [(1e-3, 0.0), (1e-6, 0.0), (1e3, -7.0), (2.5, 1e4), (1e-3, 3.0)]
+)
+def test_relative_scaling_does_not_depend_on_units(rng, c, b):
+    L, H = 32, 8
+    X = rng.normal(size=(2, L + H, 3)) * np.array([3.0, 0.02, 40.0]) + np.array(
+        [1.0, 0.5, -2.0]
+    )
+    X[0, 4:9, 1] = np.nan
+    roles = ["target", "past", "future"]
+    s = scale_windows(
+        X, roles, context_length=L, reference_scale=0.5, lower=[0.0, None, None]
+    )
+    t = scale_windows(
+        c * X + b, roles, context_length=L, reference_scale=0.5, lower=[b, None, None]
+    )
+    np.testing.assert_allclose(t.values, s.values, rtol=1e-9, atol=1e-9)
+    np.testing.assert_array_equal(t.observed, s.observed)
+    np.testing.assert_allclose(
+        t.loc, c * s.loc + b, rtol=1e-9, atol=1e-9 * abs(b) + 1e-12
+    )
+    np.testing.assert_allclose(t.scale, c * s.scale, rtol=1e-9)
+    np.testing.assert_allclose(t.floor, s.floor, rtol=1e-9, atol=1e-9)
+
+
+def test_absolute_scaling_depends_on_units(rng):
+    L, H = 32, 8
+    X = rng.normal(size=(L + H, 1)) * 0.01 + 1.0
+    small = scale_windows(
+        X, ["target"], context_length=L, reference_scale=0.5, scaling="absolute"
+    )
+    big = scale_windows(
+        1e3 * X, ["target"], context_length=L, reference_scale=0.5, scaling="absolute"
+    )
+    assert small.values[0, :L].std() < 0.05  # squashed: varies by far less than 0.5
+    assert big.values[0, :L].std() > 0.95  # the same series in other units: unit spread
 
 
 def test_horizon_visibility_follows_roles(rng):
@@ -43,14 +102,85 @@ def test_missing_values_are_gaps_not_zeros(rng):
     np.testing.assert_allclose(s.loc[0, 0], obs.mean())
 
 
-def test_all_missing_channel_falls_back_to_reference_scale():
+def test_flat_and_missing_channels():
     L, H = 8, 4
-    X = np.full((L + H, 2), np.nan)
-    X[:, 0] = 3.0
-    s = scale_windows(X, ["target", "past"], context_length=L, reference_scale=0.7)
-    assert s.loc[0, 1] == 0.0
-    assert s.scale[0, 1] == pytest.approx(0.7)
-    assert s.scale[0, 0] == pytest.approx(0.7)  # flat channel: var 0
+    X = np.full((L + H, 3), np.nan)
+    X[:, 0] = 3.0  # flat at 3
+    X[:, 2] = 0.0  # flat at zero
+    s = scale_windows(
+        X, ["target", "past", "target"], context_length=L, reference_scale=0.7
+    )
+    # relative: a flat channel is scaled by a millionth of its level, or by one at zero
+    assert s.scale[0, 0] == pytest.approx(3e-6 * np.sqrt(1 + 0.49))
+    assert s.loc[0, 1] == 0.0 and s.scale[0, 1] == 1.0  # nothing observed
+    assert s.scale[0, 2] == 1.0
+    assert np.all(s.values[0, :L] == 0.0) and np.isfinite(s.values).all()
+    # absolute: the reference scale in the series' units, whatever the channel
+    a = scale_windows(
+        X,
+        ["target", "past", "target"],
+        context_length=L,
+        reference_scale=0.7,
+        scaling="absolute",
+    )
+    np.testing.assert_allclose(a.scale[0], 0.7)
+
+
+@pytest.mark.parametrize("c, b", [(1.0, 0.0), (1e-4, 0.0), (250.0, -40.0)])
+def test_a_known_setpoint_step_after_a_quiet_spell_is_a_step(rng, c, b):
+    L, H = 64, 8
+    X = np.column_stack([rng.normal(size=L + H), np.full(L + H, 50.0)])
+    X[L + 2 :, 1] = 52.0  # the setpoint held at 50, stepped to 52 in the horizon
+    X = c * X + b
+    s = scale_windows(X, ["target", "future"], context_length=L, reference_scale=0.5)
+    v = s.values[0, :, 1]
+    np.testing.assert_allclose(v[: L + 2], 0.0, atol=1e-9)  # centred on the held value
+    step = v[L + 2]
+    assert 1.0 < step < 10.0  # a step, not the clip
+    np.testing.assert_allclose(v[L + 2 :], step)
+    # measured against the whole known window: 2 / (sd of the column * sqrt(1.25))
+    col = np.r_[np.full(L + 2, 50.0), np.full(H - 2, 52.0)]
+    assert step == pytest.approx(2.0 / (col.std() * np.sqrt(1.25)))
+    # the targets and past-only channels never look at their horizon rows
+    t = scale_windows(X, ["target", "past"], context_length=L, reference_scale=0.5)
+    np.testing.assert_allclose(t.values[0, :, 1], 0.0, atol=1e-6)
+
+
+def test_a_known_covariate_with_no_context_takes_its_horizon_level(rng):
+    L, H = 32, 8
+    fut = np.full(L + H, np.nan)
+    fut[L:] = 15.0 + rng.normal(size=H)  # a forecast that only covers the horizon
+    X = np.column_stack([rng.normal(size=L + H), fut])
+    s = scale_windows(X, ["target", "future"], context_length=L, reference_scale=0.5)
+    assert s.loc[0, 1] == pytest.approx(fut[L:].mean())
+    assert s.scale[0, 1] == pytest.approx(fut[L:].std() * np.sqrt(1.25))
+    assert np.abs(s.values[0, L:, 1]).max() < 3.0
+    moved = scale_windows(
+        np.column_stack([X[:, 0], 1e3 * fut - 7.0]),
+        ["target", "future"],
+        context_length=L,
+        reference_scale=0.5,
+    )
+    np.testing.assert_allclose(moved.values, s.values, atol=1e-12)
+
+
+def test_scaled_values_are_clipped_like_training(rng):
+    L, H = 64, 8
+    X = rng.normal(size=(L + H, 2))
+    # A scheduled step in a known-future covariate, far outside its history. (A spike
+    # inside the context cannot get this far: it inflates the context's own spread.)
+    X[L:, 1] = X[:L, 1].mean() + 1e3
+    s = scale_windows(X, ["target", "future"], context_length=L, reference_scale=0.5)
+    assert np.abs(s.values).max() == pytest.approx(30.0)
+    np.testing.assert_allclose(s.values[0, L:, 1], 30.0)
+    assert np.abs(s.values[0, :L]).max() < 30.0  # the context itself is untouched
+    raw = scale_windows(
+        X, ["target", "future"], context_length=L, reference_scale=0.5, clip=None
+    )
+    assert np.abs(raw.values).max() > 100
+    # the map itself is not clipped: it inverts exactly
+    np.testing.assert_allclose(s.loc, raw.loc)
+    np.testing.assert_allclose(s.scale, raw.scale)
 
 
 def test_bounds_travel_through_the_affine_map(rng):

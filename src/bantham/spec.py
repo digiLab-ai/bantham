@@ -49,6 +49,9 @@ OUTPUT_SCORES = "scores"
 
 _REQUIRED = ("context_length", "horizon", "patch", "quantile_levels")
 
+SCALINGS = ("relative", "absolute")
+"""How a graph's ``reference_scale`` is read; see :mod:`bantham.scaling`."""
+
 
 @dataclass(frozen=True)
 class ModelSpec:
@@ -68,6 +71,11 @@ class ModelSpec:
     reference_scale : float
         The share added in quadrature to each channel's context spread when a
         window is put on its own scale (see :mod:`bantham.scaling`).
+    scaling : {"relative", "absolute"}
+        How ``reference_scale`` is read. ``"relative"`` (the default) takes it as
+        a fraction of the window's own spread, so forecasts do not depend on the
+        series' units; ``"absolute"`` takes it in the series' units, the map the
+        released models were trained with.
     name : str
         The model's name, e.g. ``"bantham-low-tide"``.
     num_paths : int
@@ -84,6 +92,7 @@ class ModelSpec:
     patch: int
     quantile_levels: tuple[float, ...]
     reference_scale: float = 1.0
+    scaling: str = "relative"
     name: str = "bantham"
     num_paths: int = 0
     channel_agnostic: bool = True
@@ -110,6 +119,8 @@ class ModelSpec:
         object.__setattr__(self, "quantile_levels", levels)
         if self.reference_scale <= 0:
             raise ValueError("reference_scale must be positive")
+        if self.scaling not in SCALINGS:
+            raise ValueError(f"scaling must be one of {SCALINGS}; got {self.scaling!r}")
 
     # -- derived ---------------------------------------------------------------
 
@@ -187,6 +198,7 @@ class ModelSpec:
             "patch": int(props["patch"]),
             "quantile_levels": tuple(json.loads(props["quantile_levels"])),
             "reference_scale": float(props.get("reference_scale", 1.0)),
+            "scaling": str(props.get("scaling", "relative")),
             "name": str(props.get("name", props.get("model_name", "bantham"))),
             "num_paths": int(props.get("num_paths", 0)),
             "channel_agnostic": _as_bool(props.get("channel_agnostic", "true")),
@@ -235,6 +247,7 @@ class ModelSpec:
             "patch": str(self.patch),
             "quantile_levels": json.dumps(list(self.quantile_levels)),
             "reference_scale": repr(self.reference_scale),
+            "scaling": self.scaling,
             "num_paths": str(self.num_paths),
             "channel_agnostic": "true" if self.channel_agnostic else "false",
         }

@@ -20,7 +20,7 @@ import numpy as np
 from .forecaster import Forecaster
 from .hub import DEFAULT_REPO
 from .runtime import OnnxRuntime
-from .spec import Role
+from .spec import SCALINGS, Role
 
 __all__ = ["main"]
 
@@ -71,6 +71,12 @@ def _parser() -> argparse.ArgumentParser:
     fc.add_argument("--paths", type=int, default=None, help="sample paths per window")
     fc.add_argument("--seed", type=int, default=None)
     fc.add_argument(
+        "--scaling",
+        choices=SCALINGS,
+        default=None,
+        help="per-window scaling (default: the graph's own, normally relative)",
+    )
+    fc.add_argument(
         "--out", type=Path, default=None, help="output CSV (default: stdout)"
     )
     fc.set_defaults(func=_forecast)
@@ -117,7 +123,7 @@ def _forecast(args: argparse.Namespace) -> int:
     lower = _bounds(args.lower, columns)
     upper = _bounds(args.upper, columns)
 
-    model = Forecaster.from_pretrained(args.model)
+    model = Forecaster.from_pretrained(args.model, scaling=args.scaling)
     fc = model.forecast_window(
         X,
         roles,

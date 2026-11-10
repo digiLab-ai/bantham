@@ -54,7 +54,7 @@ def test_forecast_comes_back_in_series_units(graph_path, spec, rng):
     assert fc.paths.shape == (1, spec.num_paths, 2, H)
     assert fc.weights.shape == (1, spec.num_paths)
     ctx = X[:L]
-    ctx_scale = np.sqrt(ctx.var(axis=0) + spec.reference_scale**2)
+    ctx_scale = ctx.std(axis=0) * np.sqrt(1 + spec.reference_scale**2)
     # the stand-in holds the last observed value at every lead time
     for h in range(H):
         np.testing.assert_allclose(fc.median[0, :, h], X[L - 1], rtol=1e-5)

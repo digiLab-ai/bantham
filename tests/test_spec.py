@@ -59,3 +59,17 @@ def test_encode_roles():
         encode_roles(["targets"])
     with pytest.raises(ValueError):
         encode_roles([])
+
+
+def test_scaling_is_read_from_metadata_and_defaults_to_relative():
+    spec = make_spec()
+    assert spec.scaling == "relative"
+    props = spec.to_metadata()
+    assert props["scaling"] == "relative"
+    del props["scaling"]  # graphs exported before the key existed
+    assert ModelSpec.from_metadata(props).scaling == "relative"
+    props["scaling"] = "absolute"
+    absolute = ModelSpec.from_metadata(props)
+    assert absolute.scaling == "absolute" and "scaling" not in absolute.extra
+    with pytest.raises(ValueError, match="scaling"):
+        make_spec(scaling="log")
