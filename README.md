@@ -1,33 +1,35 @@
 # Bantham
 
-**digiLab's small zero-shot time-series foundation model for engineering and physical systems.**
-Probabilistic forecasts that respect hard constraints, from a ~1.2M-parameter model served through ONNX Runtime.
+**Small, open forecasting for engineering decisions.**
+Bantham is digiLab's ~1.2M-parameter time-series foundation model, served locally through ONNX Runtime.
 
-Bantham forecasts several channels of one asset at once — a pump's flow and pressure, a transformer's winding and oil temperatures, a river's level and discharge — from their recent history and the covariates known ahead (a setpoint, a schedule, a weather forecast). It returns quantiles and joint sample paths in the series' own units, and it knows that a flow is not negative and a tank does not overfill.
+Will a temperature limit be exceeded for half an hour? Will two operating limits be crossed together? Will the next shift's energy demand exceed its budget? These are **statistical events**: explicit questions about possible futures that help engineers decide when to inspect, intervene or change a schedule.
 
-It is small on purpose. A 1.2M-parameter model runs on a CPU in milliseconds, inside the system the data already lives in, with no GPU and no call to anyone's API.
+Bantham forecasts related signals jointly, using their history and any covariates known ahead. Its sample paths preserve dependence across signals and time, so event probabilities come from whole scenarios. The small model runs on a CPU where the data lives. The goal is high-quality, assured decisions; assurance requires validation of the model, events and decision rules for the application.
 
 ```python
+import numpy as np
 import bantham
 from bantham.events import above
 
 model = bantham.Forecaster.from_pretrained("digiLab-ai/bantham")
 
-# context (B, V, T): V targets forecast jointly, NaN where missing
-fc = model.forecast(context, prediction_length=64,
-                    past_covariates=inlet_pressure,   # (B, Cp, T)       observed up to now
-                    known_covariates=setpoint,        # (B, Ck, T + 64)  known over the horizon too
-                    floor=0.0, ceiling=rated)         # hard bounds: no path or quantile leaves them
+# Illustrative 15-minute histories; replace with the asset's sensor readings.
+t = np.arange(model.max_context)
+temperature = 75 + 8 * np.sin(2 * np.pi * t / 96)  # degrees Celsius
+power = 8 + 3 * np.cos(2 * np.pi * t / 96)         # kW
+context = np.stack([temperature, power])[None]     # (1, 2, T)
+fc = model.forecast(context, prediction_length=model.native_horizon,
+                    target_names=["temperature", "power"], seed=0)
 
-fc.median                                   # (B, V, 64)        the central forecast
-fc.quantiles                                # (B, V, 64, 11)    Timestral / Chronos-2 style
-fc.paths                                    # (B, 128, V, 64)   joint sample paths (fc.samples: Toto's layout)
-
-hot = above("temp", 80)                     # a condition on the paths, true or false at each step
-fc.prob(hot)                                # P(above 80 at some step)
-fc.prob(hot.for_at_least(6))                # ... for six consecutive steps: sustained, not a spike
-fc.prob_by(hot)                             # (B, 64)  P(it has happened by step h): time to threshold
+hot = above("temperature", 80)
+fc.event_probability(hot.for_at_least(2))          # P(over 80 for 2+ consecutive steps)
+fc.event_probability(hot & above("power", 10))     # P(both limits crossed at the same step)
+fc.path_interval(0.9)                             # weighted pointwise path intervals
+fc.prob_by(hot)                                   # P(temperature limit crossed by each step)
 ```
+
+The probabilities use the current path weights, including after reweighting. A pointwise interval does not give the probability of staying within a band throughout the horizon. See the [statistical-events guide](docs/events.md) for cumulative quantities, custom events and sampling limitations, or run [`examples/statistical_events.py`](examples/statistical_events.py) for a small example with hand-counted answers and no model download.
 
 **Start here:** [`examples/transformer_top_oil.ipynb`](examples/transformer_top_oil.ipynb) — a power transformer forecast 12 hours ahead with the IEEE C57.91 thermal model as the asset: the inputs and their roles, the forecast and its sample paths, the physical floor and rate limit, the probability of crossing each operating limit by lead time, the maximum-entropy tilt against the site's records, and the scores against what happened. It runs before the weights are published, on a stand-in with the real model's interface that forecasts like the seasonal-naive baseline ([`bantham.synthetic`](src/bantham/synthetic.py)).
 
@@ -74,7 +76,7 @@ Also in [`bantham.context`](docs/inputs.md): `stack_series` (ragged arrays to `(
 ## What is in the box
 
 - **`Forecaster`** — loads the graph, prepares the inputs, decodes quantiles and joint sample paths in the series' units; any horizon, with paths rolled out one by one past the model's native 64 steps. [`docs/quickstart.md`](docs/quickstart.md), [`docs/runtime.md`](docs/runtime.md)
-- **Events** — `above`, `below`, `between`, `rises_by`, `peak`, `total`, …, with `for_at_least`, `within`, `during`, `&`, `|`, `~`: engineering questions as probabilities, read off the joint paths. [`docs/events.md`](docs/events.md)
+- **Statistical events** — `Forecast.event_probability()` evaluates named events or a custom batch callable using the joint paths and their weights. Builders include `above`, `below`, `total`, `for_at_least`, `within`, `&`, `|` and `~`. [`docs/events.md`](docs/events.md)
 - **Hard constraints** — a floor and ceiling per target (or per series and target), enforced inside the graph, and a rate limit per step; `Forecast.constrain` tightens them per asset without re-running the model. [`docs/constraints.md`](docs/constraints.md)
 - **The maximum-entropy tilt** — fold what the site knows into the forecast cloud with the smallest possible change: `event_probability(above("temp", alarm).for_at_least(4), 0.02)`, `expected(total("energy"), 410)`. Exact, convex, and it reports when what you asked for is not reachable. [`docs/maxent.md`](docs/maxent.md)
 - **Proper scores** — CRPS (fair and weighted), pinball loss, coverage, width and skill against a baseline, per forecast point so they can be cut by asset, channel or lead time.

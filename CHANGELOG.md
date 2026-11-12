@@ -7,6 +7,15 @@ input or output names, dtypes or shapes is a major version.
 
 ## [Unreleased]
 
+### Statistical events
+
+- Added `Forecast.event_probability()` for named events and batched Boolean
+  callables, and `Forecast.path_interval()` for weighted pointwise intervals.
+- Validate path distributions and event outputs, preserving the existing
+  per-series callable convention in `Forecast.prob()`.
+- Added engineering examples with reference probabilities and guidance on units,
+  dependence, reweighting and application validation.
+
 ### Added
 
 - The inference-time package: `Forecaster`, the ONNX runtime wrapper, per-window

@@ -10,23 +10,31 @@ The core needs only numpy and onnxruntime (`pip install bantham`). The extras ad
 
 Python 3.11–3.14 on Linux, Windows and Apple Silicon (Intel Macs get the last onnxruntime that supports them). Weights are fetched from the Hugging Face Hub on first use and cached; pass a local `.onnx` path to `from_pretrained` for an air-gapped install.
 
-## A first forecast from arrays
+## Will a bearing run hot for half an hour?
+
+Start with an engineering question and define the sampling interval, threshold and duration. Here the input is a regular 15-minute temperature series, and the event is at least two consecutive forecast steps above 80 °C.
 
 ```python
 import numpy as np
 import bantham
+from bantham.events import above
 
 model = bantham.Forecaster.from_pretrained("digiLab-ai/bantham")
 print(model)   # context, native horizon, patch, quantile levels, whether it has a path lane
 
-history = np.loadtxt("bearing_temp.csv")              # (T,) one series, NaN where missing
-fc = model.forecast(history, prediction_length=48, floor=0.0, seed=0)
+history = np.loadtxt("bearing_temp.csv")              # (T,) 15-minute readings in °C
+fc = model.forecast(history, prediction_length=48, target_names=["temperature"], seed=0)
+
+hot = above("temperature", 80).for_at_least(2)
+risk = fc.event_probability(hot)                     # (1,) probability over the next 12 hours
+lo, hi = fc.path_interval(0.9)                        # weighted pointwise intervals
 
 fc.median.shape          # (1, 1, 48)   series x targets x steps
 fc.quantiles.shape       # (1, 1, 48, 11)
-fc.paths.shape           # (1, 128, 1, 48)  joint sample paths, every one >= 0
-lo, hi = fc.interval(0.9)
+fc.paths.shape           # (1, 128, 1, 48)  joint sample paths
 ```
+
+The probability describes the sampled forecast. Validate event reliability against held-out observations before choosing an operational intervention rule. For a runnable example without weights or sensor files, see [the statistical-events example](https://github.com/digiLab-ai/bantham/blob/main/examples/statistical_events.py).
 
 `context` can be `(T,)`, `(B, T)` or `(B, V, T)`: `B` series, `V` targets forecast jointly. Only the last `model.max_context` steps are read; a shorter history is padded. `prediction_length` is any length — beyond `model.native_horizon` the paths are rolled out, each continuing from its own history ([details](runtime.md)).
 
@@ -80,19 +88,29 @@ fc.prob_by(above("level", 2.5))                   # (B, H) P(it has happened by 
 
 Names come from the `Context`'s targets (or `target_names=`); plain indices (`above(0, 120)`) work for arrays. See [Events](events.md).
 
+`fc.event_probability(event)` also accepts these event builders. For a custom calculation across the full batch, pass a callable from `paths (B, S, V, H)` to Boolean outcomes `(B, S)`. For example, if target 0 is flow in m³/hour on a 15-minute grid:
+
+```python
+p_over_budget = fc.event_probability(lambda p: p[:, :, 0, :].sum(-1) * 0.25 > 100)
+```
+
+This is the probability that total volume over the horizon exceeds 100 m³. Specify the step length when converting rates into cumulative quantities.
+
 ## Tailor the forecast to the asset
 
 ```python
 # Tighten the limits after the fact; rate-limit the paths from the last reading.
 fc = fc.constrain(upper=[tank_volume], max_change=[max_pump_ramp])
 
-# Fold in what the site knows: the alarm is exceeded on 2% of shifts here.
+# Illustrative external information applicable to this forecast's conditions.
 from bantham import event_probability
 tilted, info = fc.tilt([event_probability(above("flow", alarm), 0.02)])
-tilted.prob(above("flow", alarm))            # 0.02
-tilted.path_quantiles([0.05, 0.5, 0.95])     # the corrected cloud
-info.ess                                     # how many paths the tilt is still worth
+tilted.event_probability(above("flow", alarm))  # 0.02, if the tilt converged
+tilted.path_interval(0.9)                       # intervals from the reweighted cloud
+info.ess                                       # weight concentration
 ```
+
+`fc.event_probability(...)` measures probability; the top-level `bantham.event_probability(event, probability)` constructs a tilt constraint. A tilt changes path weights. Stored quantiles, including the head's median and intervals at its emitted levels, remain unchanged. Use path summaries to inspect the reweighted distribution. A site's historical event frequency is not automatically the right probability for every forecast window.
 
 See [Hard constraints](constraints.md) and [The maximum-entropy tilt](maxent.md).
 

@@ -1,5 +1,19 @@
 # Examples
 
+## `statistical_events.py` — probabilities with known answers
+
+Four illustrative joint scenarios answer three engineering questions: sustained
+heat, coincident heat/load limits and cumulative energy demand. The script shows
+uniform and unequal weights, plus pointwise path intervals. It needs only the
+installed package and no trained weights or network access:
+
+```sh
+python examples/statistical_events.py
+```
+
+The printed probabilities can be checked by counting the scenarios. They verify
+the calculations, not model accuracy or calibration.
+
 ## `transformer_top_oil.ipynb` — start here
 
 A power transformer's top-oil and hot-spot temperatures, forecast 12 hours ahead

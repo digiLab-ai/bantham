@@ -152,9 +152,8 @@ class Forecast:
             p = p[None]
         if p.ndim != 4:
             raise ValueError("paths must be (B, S, V, H) or (S, V, H)")
-        B, S, V, _ = p.shape
-        w = np.full((B, S), 1.0 / S) if weights is None else np.asarray(weights, float)
-        w = w / w.sum(axis=1, keepdims=True)
+        p, w = _path_distribution(p, weights)
+        B, _, V, _ = p.shape
         lv = tuple(float(x) for x in levels)
         return cls(
             quantiles=weighted_quantiles(p, w, lv),
@@ -316,10 +315,109 @@ class Forecast:
         Raises
         ------
         ValueError
-            If the forecast carries no paths.
+            If paths are absent or the paths or weights are invalid, or levels are not
+            a nonempty sequence of finite probabilities strictly inside (0, 1).
         """
-        self._need_paths("path quantiles")
-        return weighted_quantiles(self.paths, self.weights, levels or self.levels)
+        paths, weights = self._path_cloud()
+        levels = np.asarray(self.levels if levels is None else levels, dtype=float)
+        if (
+            levels.ndim != 1
+            or levels.size == 0
+            or not np.all(np.isfinite(levels) & (levels > 0) & (levels < 1))
+        ):
+            raise ValueError(
+                "levels must be a nonempty sequence strictly inside (0, 1)"
+            )
+        return weighted_quantiles(paths, weights, levels)
+
+    def path_interval(self, coverage: float) -> tuple[np.ndarray, np.ndarray]:
+        """Return a central pointwise interval from the weighted sample paths.
+
+        Parameters
+        ----------
+        coverage : float
+            Nominal central probability, strictly inside (0, 1).
+
+        Returns
+        -------
+        tuple of ndarray
+            Lower and upper quantiles, each of shape (B, V, H), using the
+            midpoint interpolation of :meth:`path_quantiles`.
+
+        Raises
+        ------
+        ValueError
+            If coverage, paths or weights are invalid, or paths are absent.
+
+        Notes
+        -----
+        Uses the current path weights, including after :meth:`tilt`. This is
+        a pointwise summary, not a simultaneous band or a measured coverage
+        guarantee. Use :meth:`event_probability` for questions across time.
+        """
+        if np.ndim(coverage) != 0 or not 0.0 < coverage < 1.0:
+            raise ValueError("coverage must be a scalar strictly inside (0, 1)")
+        alpha = (1.0 - float(coverage)) / 2.0
+        paths, weights = self._path_cloud()
+        # For coverage within one ulp of 1, the upper level can round to 1.
+        # The internal quantile reader handles this as the largest supported value.
+        quantiles = weighted_quantiles(paths, weights, [alpha, 1.0 - alpha])
+        return quantiles[..., 0], quantiles[..., 1]
+
+    def event_probability(self, event) -> np.ndarray:
+        """Compute a statistical event's weighted probability for every series.
+
+        Parameters
+        ----------
+        event : Event, Condition or callable
+            An event from :mod:`bantham.events`, or a callable accepting the
+            full path array (B, S, V, H) and returning Boolean outcomes (B, S).
+            A condition alone means "at some step of the horizon". Callables
+            must not mutate the paths. For the older per-series callable
+            convention (V, H, S) -> (S,), use :meth:`prob`.
+
+        Returns
+        -------
+        ndarray of shape (B,)
+            The sum of normalised weights of paths satisfying the event.
+            Missing weights mean uniform weights; zero-weight paths contribute
+            no probability. No independence across targets or time is assumed.
+
+        Raises
+        ------
+        TypeError
+            If the event is not callable or its outcomes are not Boolean.
+        ValueError
+            If paths are absent, nonfinite or empty, weights are invalid, or
+            the event returns an incorrect shape.
+
+        Notes
+        -----
+        Probabilities describe the sampled predictive distribution. A zero
+        estimate means no positive-weight path satisfied the event, not that
+        the event is impossible. Application-specific validation is needed
+        before using these estimates to make decisions.
+
+        Examples
+        --------
+        >>> fc.event_probability(lambda p: (p[:, :, 0, :] > 80).any(-1))  # doctest: +SKIP
+        """
+        from .events import Condition, Event, as_event
+
+        paths, weights = self._path_cloud()
+        if isinstance(event, (Event, Condition)):
+            e = as_event(event)
+            hits = np.stack([e(p.transpose(1, 2, 0), self._names) for p in paths])
+        elif callable(event):
+            hits = np.asarray(event(paths))
+        else:
+            raise TypeError("event must be an Event, Condition or callable")
+        if hits.shape != paths.shape[:2]:
+            raise ValueError("event must return one Boolean per path with shape (B, S)")
+        if hits.dtype != np.bool_:
+            raise TypeError("event outcomes must be Boolean")
+        # Clip roundoff at the endpoints of the probability interval.
+        return np.clip(np.sum(weights * hits, axis=1), 0.0, 1.0)
 
     def prob(self, event) -> np.ndarray:
         """Compute the probability of an event, per series.
@@ -336,13 +434,14 @@ class Forecast:
         -------
         ndarray of shape (B,)
             The weighted share of paths on which the event happens.
+
+        See Also
+        --------
+        event_probability : accepts a callable over the full (B, S, V, H) batch.
         """
         from .events import as_event
 
-        self._need_paths("an event probability")
-        e = as_event(event)
-        hits = np.stack([e(p, self._names) for p in self._per_series()])
-        return np.einsum("bs,bs->b", hits.astype(np.float64), self.weights)
+        return self.event_probability(as_event(event))
 
     def first_time(self, condition) -> np.ndarray:
         """Find the first step at which a condition holds on each path.
@@ -552,6 +651,38 @@ class Forecast:
     def _need_paths(self, what: str) -> None:
         if self.paths is None:
             raise ValueError(f"{what} needs sample paths; this forecast has none")
+
+    def _path_cloud(self) -> tuple[np.ndarray, np.ndarray]:
+        self._need_paths("a path summary")
+        paths, weights = _path_distribution(self.paths, self.weights)
+        if (paths.shape[0], *paths.shape[2:]) != (
+            self.n_windows,
+            self.n_targets,
+            self.horizon,
+        ):
+            raise ValueError("path batch, targets and horizon must match the forecast")
+        return paths, weights
+
+
+def _path_distribution(paths, weights) -> tuple[np.ndarray, np.ndarray]:
+    """Validate the cloud and normalise weights without overflowing their sum."""
+    p = np.asarray(paths, dtype=np.float64)
+    if p.ndim != 4 or any(size == 0 for size in p.shape):
+        raise ValueError("paths must have nonempty shape (B, S, V, H)")
+    if not np.isfinite(p).all():
+        raise ValueError("paths must contain only finite values")
+    if weights is None:
+        return p, np.full(p.shape[:2], 1.0 / p.shape[1])
+    w = np.asarray(weights, dtype=np.float64)
+    if w.shape != p.shape[:2]:
+        raise ValueError("weights must have shape (B, S)")
+    if not np.isfinite(w).all() or np.any(w < 0):
+        raise ValueError("weights must be finite and non-negative")
+    largest = w.max(axis=1, keepdims=True)
+    if np.any(largest == 0):
+        raise ValueError("weights must have positive mass in every series")
+    w = w / largest
+    return p, w / w.sum(axis=1, keepdims=True)
 
 
 class Forecaster:

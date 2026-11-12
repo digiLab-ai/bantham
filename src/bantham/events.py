@@ -51,6 +51,15 @@ Var = int | str
 Names = Sequence[str] | None
 
 
+def _boolean_result(value, shape: tuple[int, ...], label: str) -> np.ndarray:
+    result = np.asarray(value)
+    if result.shape != shape:
+        raise ValueError(f"{label} must return Boolean outcomes with shape {shape}")
+    if result.dtype != np.bool_:
+        raise TypeError(f"{label} outcomes must be Boolean")
+    return result
+
+
 def _index(v: Var, names: Names) -> int:
     if isinstance(v, (int, np.integer)):
         return int(v)
@@ -99,7 +108,7 @@ class Condition:
         ndarray of shape (H, S), bool
             True where the rule holds.
         """
-        return np.asarray(self.fn(paths, names), bool)
+        return _boolean_result(self.fn(paths, names), paths.shape[1:], "condition")
 
     def __and__(self, other):
         if isinstance(other, Condition):
@@ -377,7 +386,7 @@ class Event:
 
     def __call__(self, paths: np.ndarray, names: Names = None) -> np.ndarray:
         """Evaluate the event on one series' paths ``(V, H, S)``: ``(S,)`` bool."""
-        return np.asarray(self.fn(paths, names), bool)
+        return _boolean_result(self.fn(paths, names), (paths.shape[-1],), "event")
 
     def __and__(self, other):
         o = as_event(other)

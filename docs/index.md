@@ -1,6 +1,8 @@
 # Bantham
 
-**digiLab's small zero-shot time-series foundation model for engineering and physical systems.**
+**Small, open forecasting for engineering decisions.**
+
+Ask whether a limit will be crossed for a sustained period, whether two signals will breach their operating limits together, or whether cumulative demand will exceed a budget. These statistical events turn Bantham's joint forecasts into probabilities engineers can evaluate when making decisions. Application-specific validation supplies the evidence for assurance.
 
 Bantham forecasts several channels of one asset at once — a pump's flow and pressure, a transformer's oil and winding temperatures, a river's level and discharge — from their recent history and the covariates known ahead (a setpoint, a schedule, a weather forecast). It returns quantiles and joint sample paths in the series' own units, inside the physical limits you give it, from a ~1.2M-parameter model served through ONNX Runtime on a CPU.
 
@@ -9,12 +11,14 @@ import bantham
 from bantham.events import above
 
 model = bantham.Forecaster.from_pretrained("digiLab-ai/bantham")
-fc = model.forecast(history, prediction_length=48, known_covariates=schedule, floor=0.0)
+fc = model.forecast(history, prediction_length=48, known_covariates=schedule,
+                    target_names=["temp"])  # one temperature target, 15-minute steps
 
 fc.median                                      # (B, V, H) the central forecast
 fc.quantile(0.05), fc.quantile(0.95)           # a 90% band
-fc.paths                                       # (B, S, V, H) joint sample paths, all >= 0
-fc.prob(above("temp", 80).for_at_least(6))     # P(six consecutive steps above 80)
+fc.paths                                       # (B, S, V, H) joint sample paths
+fc.event_probability(above("temp", 80).for_at_least(2))  # P(two consecutive steps above 80)
+fc.path_interval(0.9)                           # weighted pointwise intervals
 ```
 
 ## Why Bantham

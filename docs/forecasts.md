@@ -13,6 +13,8 @@
 | `quantile(q)` | `(B, V, H)` | any level: interpolated between emitted levels, read off the paths outside them |
 | `interval(0.9)` | 2 × `(B, V, H)` | a central band |
 | `path_quantiles(levels)` | `(B, V, H, n)` | quantiles of the (weighted) path cloud |
+| `path_interval(0.9)` | 2 × `(B, V, H)` | central pointwise intervals from the current weighted paths |
+| `event_probability(event)` | `(B,)` | weighted probability of a statistical event across targets and time |
 | `lower`, `upper` | `(B, V)` | the bounds the forecast was made under |
 | `last_observed` | `(B, V)` | each target's last observed value, the anchor for a rate limit |
 | `scores` | `(B, n_heads)` | the graph's score heads, when it has them |
@@ -24,9 +26,13 @@ Methods: `prob(event)`, `prob_by(condition)`, `first_time(condition)`, `exceedan
 
 ## Quantiles or paths?
 
-The quantile lane is the model's direct, one-pass answer to "how high could it be at each step?", calibrated level by level. The path lane draws whole futures. A 95th percentile at every step is not a path anything will follow, so questions about *duration* (will it stay above the limit all afternoon?), *coincidence* (will both pumps be overloaded at once?) and *timing* (how soon?) need the paths — that is what [events](events.md) are for. Read the band from `quantiles` and the risk from `paths`.
+The quantile lane is the model's direct, one-pass estimate of marginal quantiles. Its calibration must be measured on held-out outcomes. The path lane draws whole futures. Questions about *duration* (will it stay above the limit all afternoon?), *coincidence* (will both pumps be overloaded at once?) and *timing* (how soon?) need the paths — that is what [statistical events](events.md) are for.
 
 Beyond the model's native horizon the quantile lane does not exist; there `quantiles` are read off the rolled-out path cloud ([long horizons](runtime.md)).
+
+`path_interval(coverage)` always uses the current path weights. It uses the same midpoint interpolation as `path_quantiles` (NumPy's `hazen` convention for uniform weights). These are pointwise quantiles: a 90% interval at each step is neither a 90% simultaneous band nor a guarantee of observed coverage.
+
+After a tilt, `event_probability`, `prob` and `path_interval` reflect the new weights. The stored `quantiles` do not change, including those originally computed by `from_paths` or rollout. Consequently, `median` and `interval` at stored levels retain their previous values. `quantile` can fall back to current path quantiles outside its stored range; use `path_interval` when the entire summary should describe the weighted cloud.
 
 ## Labelling
 

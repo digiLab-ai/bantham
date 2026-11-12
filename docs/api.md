@@ -17,6 +17,8 @@ Every public object carries a numpy-style docstring; `help()` is the long form. 
 Attributes `quantiles (B, V, H, Q)`, `levels`, `paths (B, S, V, H)`, `samples (B, V, H, S)`, `weights (B, S)`, `scores`, `targets`, `lower (B, V)`, `upper (B, V)`, `last_observed (B, V)`, `target_names`; `n_windows`, `n_targets`, `horizon`, `n_paths`.
 
 - `quantile(level, *, interpolate=True)`, `median`, `mean`, `interval(coverage)`, `path_quantiles(levels=None)`.
+- `path_interval(coverage) -> (lower, upper)` — central pointwise intervals from the current weighted paths, each `(B, V, H)`; coverage strictly between zero and one.
+- `event_probability(event) -> (B,)` — a named event/condition or a batch callable `(B, S, V, H) -> (B, S)` Boolean; uses normalised current path weights. `prob(fn)` retains its per-series callable layout `(V, H, S) -> (S,)`.
 - `prob(event)`, `prob_by(condition)`, `first_time(condition)`, `exceedance(threshold, variate=0, *, anywhere=True)`, `resample(n=None, seed=None)`.
 - `constrain(lower=None, upper=None, *, max_change=None) -> Forecast`, `tilt(constraints, **kw) -> (Forecast, TiltResult)`, `violation_rate()`.
 - `Forecast.from_paths(paths, *, weights=None, levels=..., target_names=(), lower=None, upper=None)`; `fc[i]`, `len(fc)`.
