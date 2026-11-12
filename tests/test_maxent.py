@@ -110,6 +110,27 @@ def test_weighted_quantiles_skip_zero_weight_samples():
     assert weighted_quantiles(p, w, [0.001])[0, 0, 0, 0] == pytest.approx(0.0)
 
 
+@pytest.mark.parametrize("k", [1, 2, 13, 128])
+def test_uniform_quantiles_accept_explicit_weights_and_strided_paths(rng, k):
+    p = cloud(rng, n=2, k=k, t=2, h=6)[..., ::2]
+    before = p.copy()
+    levels = [0.999, 0.5, 0.001, 0.3]
+    expected = np.moveaxis(np.quantile(p, levels, axis=1, method="hazen"), 0, -1)
+    # Normalise independently per window; the supplied row sums can differ.
+    weights = np.broadcast_to([[2.0], [7.0]], (2, k)).copy()
+    for w in (None, weights):
+        np.testing.assert_allclose(
+            weighted_quantiles(p, w, levels), expected, atol=1e-12
+        )
+    np.testing.assert_array_equal(p, before)
+
+
+def test_uniform_quantiles_preserve_nonfinite_path_convention():
+    p = np.array([0.0, 1.0, 2.0, np.nan]).reshape(1, 4, 1, 1)
+    q = weighted_quantiles(p, None, [0.1, 0.5, 0.99])
+    np.testing.assert_allclose(q, [[[[0.0, 1.5, np.nan]]]])
+
+
 def test_weighted_quantiles_follow_the_weights():
     p = np.array([0.0, 1.0, 2.0, 3.0]).reshape(1, 4, 1, 1)
     w = np.array([[0.0, 0.0, 0.5, 0.5]])

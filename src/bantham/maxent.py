@@ -563,8 +563,7 @@ def weighted_quantiles(
 
     The weighted empirical distribution is read at each level with linear
     interpolation between the midpoints of consecutive weight steps, which
-    reduces to numpy's default ("linear") quantile for uniform weights up to the
-    end-point convention.
+    reduces to numpy's ``"hazen"`` quantile for uniform weights.
 
     Parameters
     ----------
@@ -589,6 +588,11 @@ def weighted_quantiles(
     else:
         w = np.asarray(weights, dtype=np.float64)
         w = w / w.sum(axis=1, keepdims=True)
+    # Equal weights need neither an argsort nor a sorted weight/CDF tensor.
+    # Keep non-finite paths on the general route to preserve its handling of
+    # NaNs and infinities rather than NumPy's NaN-propagating convention.
+    if (weights is None or np.all(w == w[:, :1])) and np.isfinite(p).all():
+        return np.moveaxis(np.quantile(p, levels, axis=1, method="hazen"), 0, -1)
     order = np.argsort(p, axis=1)
     sorted_p = np.take_along_axis(p, order, axis=1)
     w_b = np.broadcast_to(w[:, :, None, None], p.shape)

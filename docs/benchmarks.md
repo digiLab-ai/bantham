@@ -1,5 +1,24 @@
 # Benchmarks
 
+## Inference performance
+
+The source repository includes `benchmarks/inference.py` to measure warm
+end-to-end inference latency and peak Python/NumPy allocations:
+
+```sh
+poetry run python benchmarks/inference.py --threads 1 --output /tmp/inference.json
+poetry run python benchmarks/inference.py --model /path/to/bantham.onnx --threads 1
+```
+
+The default uses a synthetic persistence graph to exercise the serving pipeline;
+use `--model` for trained-model performance. It covers single and batched series,
+short horizons, quantiles only, and long-horizon rollout with different history
+lengths. Allocation measurements exclude ONNX Runtime's native allocations and
+are collected separately from latency. The source file
+`benchmarks/inference-performance.md` records the initial review and measurements.
+
+## Forecast quality
+
 Numbers, protocol and scripts land with the weights. This page fixes the protocol
 first, so the numbers mean something when they arrive.
 

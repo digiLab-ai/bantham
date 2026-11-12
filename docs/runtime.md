@@ -10,6 +10,12 @@ A quantile-only graph, or `num_paths=0`, cannot roll out; a longer horizon raise
 
 ## Speed knobs
 
+The serving pipeline builds only the context needed for each rollout batch and
+fills one preallocated path cloud. Older history does not get duplicated for
+every sample path. The inference microbenchmark and measured optimization
+results are described under [inference performance](benchmarks.md#inference-performance);
+pass the benchmark a trained ONNX export to measure model latency on your hardware.
+
 | Knob | Default | Effect |
 |---|---|---|
 | `num_paths` | the spec's (128) | fewer paths are faster; tail events and the tilt want more |

@@ -147,6 +147,84 @@ def test_seed_reproducible_and_batches(model, series):
     np.testing.assert_array_equal(d.paths, a.paths)
 
 
+@pytest.mark.parametrize("length", [7, 32, 137])
+@pytest.mark.parametrize("covariates", [False, True])
+@pytest.mark.parametrize("scaling", ["relative", "absolute"])
+def test_rollout_matches_full_history_reference(
+    model, monkeypatch, length, covariates, scaling
+):
+    # Reference: extend every path's complete history, with no context trimming.
+    # Compare graph feeds too: the stand-in itself ignores covariate values.
+    model.scaling = scaling
+    rng = np.random.default_rng(8)
+    B, V, S, batch_size = 2, 2, 5, 3
+    Hn = model.native_horizon
+    H = 4 * model.max_context + 3
+    y = rng.normal(size=(B, V, length))
+    y[0, :, -2:] = np.nan
+    pc = rng.normal(size=(B, 1, length)) if covariates else None
+    kc = rng.normal(size=(B, 2, length + H)) if covariates else None
+    if kc is not None:
+        kc[:, 1] = 10.0  # flat context followed by a known setpoint change
+        kc[:, 1, length + 2 :] = 12.0
+        kc[0, 0, :length] = np.nan  # horizon-only known covariate
+    lo = np.array([[-2.0, -np.inf], [-1.0, -3.0]])
+    hi = np.full((B, V), 3.0)
+    feeds = []
+    run = model.runtime.run
+
+    def record(values, outputs=None):
+        feeds.append({name: value.copy() for name, value in values.items()})
+        return run(values, outputs)
+
+    monkeypatch.setattr(model.runtime, "run", record)
+    stream = np.random.default_rng(19)
+    first = model._shot(y, Hn, pc, kc, lo, hi, S, stream)
+    paths = first.paths
+    done = Hn
+    while done < H:
+        h = min(Hn, H - done)
+        hist = np.concatenate(
+            [np.repeat(y, S, axis=0), paths.reshape(B * S, V, done)], -1
+        )
+        pp = (
+            None
+            if pc is None
+            else np.repeat(
+                np.concatenate([pc, np.full((B, 1, done), np.nan)], -1), S, axis=0
+            )
+        )
+        kk = None if kc is None else np.repeat(kc[..., : length + done + h], S, axis=0)
+        pieces = []
+        for start in range(0, B * S, batch_size):
+            sl = slice(start, start + batch_size)
+            shot = model._shot(
+                hist[sl],
+                h,
+                None if pp is None else pp[sl],
+                None if kk is None else kk[sl],
+                np.repeat(lo, S, axis=0)[sl],
+                np.repeat(hi, S, axis=0)[sl],
+                1,
+                stream,
+            )
+            pieces.append(shot.paths[:, 0])
+        paths = np.concatenate([paths, np.concatenate(pieces).reshape(B, S, V, h)], -1)
+        done += h
+    expected_feeds = feeds.copy()
+    feeds.clear()
+    actual = model._rollout(
+        y, H, pc, kc, lo, hi, S, np.random.default_rng(19), batch_size
+    )
+    np.testing.assert_array_equal(actual.paths, paths)
+    np.testing.assert_array_equal(actual.quantiles[..., :Hn, :], first.quantiles)
+    assert len(feeds) == len(expected_feeds)
+    for actual_feed, expected_feed in zip(feeds, expected_feeds, strict=True):
+        assert actual_feed.keys() == expected_feed.keys()
+        for name in actual_feed:
+            np.testing.assert_array_equal(actual_feed[name], expected_feed[name])
+
+
 def test_window_goes_through_forecast_window(model, series):
     L = model.max_context
     w = Window(series[0, :, -L:].T, ["target", "target"], channels=["a", "b"])

@@ -248,3 +248,35 @@ def test_patchify_values_then_flags():
     np.testing.assert_array_equal(tokens[1, 0, 1, :4], [12, 13, 14, 15])
     with pytest.raises(ValueError):
         patchify(values, observed, 3)
+
+
+@pytest.mark.parametrize("scaling", ["relative", "absolute"])
+def test_scaling_does_not_modify_readonly_inputs(rng, scaling):
+    X = rng.normal(size=(2, 40, 3))[:, ::-1]
+    X[0, 3:7, 0] = np.nan
+    before = X.copy()
+    X.setflags(write=False)
+    s = scale_windows(
+        X,
+        ["target", "past", "future"],
+        context_length=32,
+        reference_scale=0.5,
+        scaling=scaling,
+    )
+    np.testing.assert_array_equal(X, before)
+    assert not np.shares_memory(s.values, X)
+    assert np.isfinite(s.values).all()
+
+
+@pytest.mark.parametrize("dtype", [np.float16, np.float32, np.float64, np.int64])
+def test_patchify_multichannel_strided_input(dtype):
+    values = np.arange(2 * 8 * 3, dtype=dtype).reshape(2, 8, 3)[:, ::-1]
+    observed = values % 3 != 0
+    tokens = patchify(values, observed, 4)
+    assert tokens.flags.c_contiguous and tokens.dtype == np.float32
+    for b in range(2):
+        for c in range(3):
+            for j in range(2):
+                sl = slice(j * 4, (j + 1) * 4)
+                np.testing.assert_array_equal(tokens[b, c, j, :4], values[b, sl, c])
+                np.testing.assert_array_equal(tokens[b, c, j, 4:], observed[b, sl, c])

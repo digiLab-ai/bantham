@@ -121,7 +121,9 @@ class ScaledWindows:
         """
         loc = self.loc[:, self.targets][:, :, None, None]
         scale = self.scale[:, self.targets][:, :, None, None]
-        return scaled * scale + loc
+        out = scaled * scale
+        out += loc
+        return out
 
     def paths_to_series_units(self, scaled: np.ndarray) -> np.ndarray:
         """Undo the scaling on a path-lane output.
@@ -138,7 +140,9 @@ class ScaledWindows:
         """
         loc = self.loc[:, self.targets][:, None, :, None]
         scale = self.scale[:, self.targets][:, None, :, None]
-        return scaled * scale + loc
+        out = scaled * scale
+        out += loc
+        return out
 
 
 def bounds_array(
@@ -299,8 +303,11 @@ def scale_windows(
     count = np.maximum(obs.sum(axis=1), 1)
     filled = np.where(obs, ctx, 0.0)
     loc = filled.sum(axis=1) / count
+    del filled
     centred = np.where(obs, ctx - loc[:, None, :], 0.0)
-    var = (centred**2).sum(axis=1) / count
+    np.square(centred, out=centred)
+    var = centred.sum(axis=1) / count
+    del centred
     rho = float(reference_scale)
     if scaling == "relative":
         sd = np.sqrt(var)
@@ -332,14 +339,14 @@ def scale_windows(
     else:
         raise ValueError(f"scaling must be one of {SCALINGS}; got {scaling!r}")
 
-    scaled = (X - loc[:, None, :]) / scale[:, None, :]
+    scaled = X - loc[:, None, :]
+    scaled /= scale[:, None, :]
     if clip is not None:
-        scaled = np.clip(scaled, -float(clip), float(clip))
-    observed = ~np.isnan(X)
-    visible = observed.copy()
+        np.clip(scaled, -float(clip), float(clip), out=scaled)
+    visible = ~np.isnan(X)
     future = codes == 2
     visible[:, context_length:] &= future[None, None, :]
-    values = np.where(visible, scaled, 0.0)
+    np.copyto(scaled, 0.0, where=~visible)
 
     targets = np.flatnonzero(codes == 0)
     lower_arr = bounds_matrix(lower, n, channels, default=-np.inf, name="lower")
@@ -350,7 +357,7 @@ def scale_windows(
     ceiling = ((upper_arr - loc) / scale)[:, targets]
 
     return ScaledWindows(
-        values=values,
+        values=scaled,
         observed=visible,
         loc=loc,
         scale=scale,

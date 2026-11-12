@@ -887,17 +887,25 @@ class Forecaster:
         # The graph projects onto the bounds in float32 scaled units; snapping
         # again in float64 series units makes the guarantee exact, so a
         # violation rate reads zero rather than a rounding error.
-        quantiles = scaled.quantiles_to_series_units(out[OUTPUT_QUANTILES])[
-            :, :, :steps
-        ]
-        quantiles = _constraints.project_quantiles(
-            quantiles, scaled.lower, scaled.upper
+        quantiles = scaled.quantiles_to_series_units(
+            out[OUTPUT_QUANTILES][:, :, :steps]
+        )
+        np.clip(
+            quantiles,
+            scaled.lower[:, :, None, None],
+            scaled.upper[:, :, None, None],
+            out=quantiles,
         )
         paths = None
         weights = None
         if OUTPUT_PATHS in out:
-            paths = scaled.paths_to_series_units(out[OUTPUT_PATHS])[..., :steps]
-            paths = _constraints.project_paths(paths, scaled.lower, scaled.upper)
+            paths = scaled.paths_to_series_units(out[OUTPUT_PATHS][..., :steps])
+            np.clip(
+                paths,
+                scaled.lower[:, None, :, None],
+                scaled.upper[:, None, :, None],
+                out=paths,
+            )
             weights = np.full(paths.shape[:2], 1.0 / paths.shape[1])
         scores = out.get(OUTPUT_SCORES)
         return Forecast(
@@ -1057,41 +1065,43 @@ class Forecaster:
         first = self._shot(y, h0, pc, kc, lo, hi, S, rng)
         if H <= Hn:
             return first
-        paths = first.paths  # (B, S, V, h0)
+        # Allocate the returned cloud once. Subsequent shots read only the last
+        # context window, assembled per inference batch rather than repeating
+        # the full input history and covariates B*S times at every step.
+        L = self.spec.context_length
+        paths = np.empty((B, S, V, H), dtype=first.paths.dtype)
+        paths[..., :h0] = first.paths
+        flat_paths = paths.reshape(B * S, V, H)
         done = h0
         while done < H:
             h = min(Hn, H - done)
-            # Each path continues from its own history: B*S series, one path each.
-            hist = np.concatenate(
-                [np.repeat(y, S, axis=0), paths.reshape(B * S, V, done)], axis=-1
-            )
-            pp = (
-                None
-                if pc is None
-                else np.repeat(
-                    np.concatenate([pc, np.full(pc.shape[:2] + (done,), np.nan)], -1),
-                    S,
-                    axis=0,
-                )
-            )
-            kk = None if kc is None else np.repeat(kc[..., : T + done + h], S, axis=0)
-            lo_s, hi_s = np.repeat(lo, S, axis=0), np.repeat(hi, S, axis=0)
-            pieces = []
+            begin = max(0, T + done - L)
+            history_length = T + done - begin
+            observed_length = max(0, T - begin)
             for start in range(0, B * S, batch_size):
                 sl = slice(start, start + batch_size)
+                origins = np.arange(start, min(start + batch_size, B * S)) // S
+                hist = np.empty((len(origins), V, history_length), dtype=y.dtype)
+                if observed_length:
+                    hist[..., :observed_length] = y[origins, :, begin:T]
+                hist[..., observed_length:] = flat_paths[sl, :, max(0, done - L) : done]
+                pp = None
+                if pc is not None:
+                    pp = np.full((len(origins), pc.shape[1], history_length), np.nan)
+                    if observed_length:
+                        pp[..., :observed_length] = pc[origins, :, begin:T]
+                kk = None if kc is None else kc[origins, :, begin : T + done + h]
                 shot = self._shot(
-                    hist[sl],
+                    hist,
                     h,
-                    None if pp is None else pp[sl],
-                    None if kk is None else kk[sl],
-                    lo_s[sl],
-                    hi_s[sl],
+                    pp,
+                    kk,
+                    lo[origins],
+                    hi[origins],
                     1,
                     rng,
                 )
-                pieces.append(shot.paths[:, 0])  # (b, V, h)
-            step = np.concatenate(pieces, axis=0).reshape(B, S, V, h)
-            paths = np.concatenate([paths, step], axis=-1)
+                flat_paths[sl, :, done : done + h] = shot.paths[:, 0]
             done += h
         # The quantile lane covers the native horizon; beyond it the levels are
         # read off the path cloud.
@@ -1119,7 +1129,9 @@ class Forecaster:
         Cp = 0 if pc is None else pc.shape[1]
         Ck = 0 if kc is None else kc.shape[1]
         C = V + Cp + Ck
-        W = np.full((B, L + Hn, C), np.nan)
+        # Keep each channel's time axis contiguous for context statistics and
+        # patchification, while exposing the usual (B, length, channels) view.
+        W = np.full((B, C, L + Hn), np.nan).transpose(0, 2, 1)
         n = min(T, L)
 
         def tail(a):  # the last n context steps, (B, C_a, n)

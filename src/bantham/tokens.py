@@ -43,4 +43,7 @@ def patchify(values: np.ndarray, observed: np.ndarray, patch: int) -> np.ndarray
     count = length // patch
     v = values.transpose(0, 2, 1).reshape(n, channels, count, patch)
     m = observed.transpose(0, 2, 1).reshape(n, channels, count, patch)
-    return np.concatenate([v, m.astype(values.dtype)], axis=-1).astype(np.float32)
+    tokens = np.empty((n, channels, count, 2 * patch), dtype=np.float32)
+    tokens[..., :patch] = v
+    tokens[..., patch:] = m
+    return tokens

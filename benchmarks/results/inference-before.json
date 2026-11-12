@@ -1,0 +1,71 @@
+{
+  "platform": "macOS-26.2-arm64-arm-64bit",
+  "numpy": "2.5.4",
+  "onnxruntime": "1.31.1",
+  "graph": "synthetic persistence",
+  "threads": 1,
+  "repeat": 15,
+  "warmup": 3,
+  "cases": [
+    {
+      "name": "native_single",
+      "batch": 1,
+      "history": 512,
+      "horizon": 64,
+      "paths": 128,
+      "median_ms": 0.2602089662104845,
+      "p95_ms": 0.27343390975147486,
+      "peak_mib": 0.5120658874511719
+    },
+    {
+      "name": "native_batch",
+      "batch": 32,
+      "history": 512,
+      "horizon": 64,
+      "paths": 128,
+      "median_ms": 4.981542006134987,
+      "p95_ms": 5.037220590747893,
+      "peak_mib": 12.242549896240234
+    },
+    {
+      "name": "short_horizon",
+      "batch": 32,
+      "history": 512,
+      "horizon": 4,
+      "paths": 128,
+      "median_ms": 4.603708046488464,
+      "p95_ms": 4.705691267736256,
+      "peak_mib": 11.858257293701172
+    },
+    {
+      "name": "quantiles_only",
+      "batch": 32,
+      "history": 512,
+      "horizon": 64,
+      "paths": 0,
+      "median_ms": 1.170584000647068,
+      "p95_ms": 1.1735544656403363,
+      "peak_mib": 2.9113731384277344
+    },
+    {
+      "name": "rollout",
+      "batch": 4,
+      "history": 512,
+      "horizon": 256,
+      "paths": 128,
+      "median_ms": 63.97899996954948,
+      "p95_ms": 65.11888293316588,
+      "peak_mib": 40.054383277893066
+    },
+    {
+      "name": "rollout_long_history",
+      "batch": 4,
+      "history": 8192,
+      "horizon": 256,
+      "paths": 128,
+      "median_ms": 69.66495793312788,
+      "p95_ms": 72.28037958266214,
+      "peak_mib": 265.58520126342773
+    }
+  ]
+}
