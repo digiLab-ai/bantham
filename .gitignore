@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling
+# A library: contributors and CI resolve fresh; no lockfile is committed.
+poetry.lock
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Weights and data never live in the repo
+*.onnx
+!tests/fixtures/*.onnx
+weights/
+data/
+
+# Editors and OS (.vscode/ is tracked: it carries the shared workspace setup)
+.idea/
+.DS_Store
+.ipynb_checkpoints/
+
+# Docs build output
+site/

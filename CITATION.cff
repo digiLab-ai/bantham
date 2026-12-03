@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use Bantham, please cite the technical report (arXiv identifier to follow)."
+title: "Bantham v0: small probabilistic forecasters for engineering time series"
+type: software
+authors:
+  - family-names: Corbett
+    given-names: Andrew
+    affiliation: "digiLab"
+  - family-names: Dodwell
+    given-names: Tim
+    affiliation: "digiLab; University of Bristol"
+  - family-names: Van den Elsen
+    given-names: Coen
+    affiliation: "digiLab"
+repository-code: "https://github.com/digiLab-ai/bantham"
+url: "https://digilab.ai"
+license: Apache-2.0
+version: 0.1.0
+date-released: 2026-11-08
+keywords:
+  - time series
+  - forecasting
+  - foundation model
+  - probabilistic forecasting
+  - uncertainty quantification
+preferred-citation:
+  type: report
+  title: "Bantham v0: small probabilistic forecasters for engineering time series"
+  authors:
+    - family-names: Corbett
+      given-names: Andrew
+    - family-names: Dodwell
+      given-names: Tim
+    - family-names: Van den Elsen
+      given-names: Coen
+  institution:
+    name: digiLab
+  year: 2026
+  month: 12
+  url: "https://github.com/digiLab-ai/bantham"

@@ -1,0 +1,138 @@
+[project]
+name = "bantham"
+version = "0.1.0"
+description = "digiLab's small zero-shot time-series foundation model for engineering and physical systems: probabilistic forecasts that respect hard constraints, served from ONNX."
+authors = [
+    { name = "Tim Dodwell", email = "tim@digilab.ai" },
+    { name = "Andrew Corbett", email = "andy@digilab.co.uk" },
+]
+license = "Apache-2.0"
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+keywords = [
+    "time-series",
+    "forecasting",
+    "foundation-model",
+    "probabilistic-forecasting",
+    "uncertainty-quantification",
+    "onnx",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "numpy>=1.26",
+    # onnxruntime ships wheels for CPython 3.11-3.14 on Linux, Windows and Apple
+    # Silicon (macOS 14+). Intel Macs stop at 1.23.x, so they get that range.
+    "onnxruntime>=1.20; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "onnxruntime>=1.20,<1.24; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]
+
+[project.optional-dependencies]
+# Weights are fetched from the Hugging Face Hub when a repo id is given rather
+# than a local path. Optional so an air-gapped install carries no network code.
+hub = ["huggingface-hub>=0.23"]
+# `build_context`, `regularise`, `calendar_features`, `predict_df`, `Window.from_frame`.
+pandas = ["pandas>=2.0"]
+# `Forecaster.to_gluonts_predictor`, for GIFT-Eval and anything built on GluonTS.
+gluonts = ["gluonts>=0.14"]
+# Everything the example notebook needs on top of the package: the stand-in graph
+# builder (onnx), plotting, pandas and a Jupyter kernel.
+notebook = ["onnx>=1.16", "matplotlib>=3.8", "pandas>=2.0", "ipykernel>=6.29"]
+
+[project.urls]
+Homepage = "https://digilab.ai"
+Repository = "https://github.com/digiLab-ai/bantham"
+Documentation = "https://digilab-ai.github.io/bantham/"
+
+[project.scripts]
+bantham = "bantham.cli:main"
+
+# src layout, as the Uncertainty Engine. One distribution, one package.
+[tool.poetry]
+packages = [{ include = "bantham", from = "src" }]
+include = [{ path = "src/bantham/py.typed", format = ["sdist", "wheel"] }]
+
+[tool.poetry.group.dev.dependencies]
+# `onnx` builds the stand-in graphs the tests run the runtime against; the
+# package itself never needs it.
+onnx = ">=1.16"
+pytest = ">=8.2"
+pytest-cov = ">=5.0"
+# Pinned to the rev in .pre-commit-config.yaml: one ruff for the hook, CI and you.
+ruff = "0.16.9"
+pre-commit = ">=3.7"
+# The example notebook, and `make notebook` to re-execute it in place.
+matplotlib = ">=3.8"
+pandas = ">=2.0"
+ipykernel = ">=6.29"
+nbconvert = ">=7.16"
+
+# The documentation site: `make docs` serves it, CI builds it.
+[tool.poetry.group.docs]
+optional = true
+
+[tool.poetry.group.docs.dependencies]
+# mkdocs 2 drops the plugin and theme APIs mkdocs-material is built on.
+mkdocs = ">=1.6,<2"
+mkdocs-material = ">=9.5"
+
+[build-system]
+requires = ["poetry-core>=2.0"]
+build-backend = "poetry.core.masonry.api"
+
+# ---------------------------------------------------------------------------
+# Ruff: linter + formatter. Same core rules as the Uncertainty Engine; numpy
+# docstrings on every public object.
+# ---------------------------------------------------------------------------
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+# Ruff formats Python files only. The example notebook and the code samples in
+# the Markdown docs keep their hand-aligned comments.
+extend-exclude = ["*.ipynb", "*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "D", "UP", "B"]
+ignore = [
+    "E501", # the formatter owns line length
+    "D105", # magic methods
+    "D107", # __init__ is documented on the class
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+"examples/*" = ["D"]
+"benchmarks/*" = ["D"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["bantham", "conftest"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.format]
+
+# ---------------------------------------------------------------------------
+# Tests
+# ---------------------------------------------------------------------------
+
+[tool.pytest.ini_options]
+addopts = "--strict-markers"
+testpaths = ["tests"]
+# src layout: an uninstalled `pytest` run needs src/ on the path.
+pythonpath = ["src"]
+markers = [
+    "network: needs to reach the Hugging Face Hub (deselect with -m 'not network')",
+]
+
+[tool.coverage.run]
+source = ["bantham"]

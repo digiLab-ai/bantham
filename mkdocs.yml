@@ -1,0 +1,57 @@
+site_name: Bantham
+site_description: digiLab's small zero-shot time-series foundation model for engineering and physical systems
+site_url: https://digilab-ai.github.io/bantham/
+repo_url: https://github.com/digiLab-ai/bantham
+repo_name: digiLab-ai/bantham
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; digiLab Solutions Ltd. Apache-2.0.
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: black
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Dark mode
+    - scheme: slate
+      primary: black
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Light mode
+  features:
+    - content.code.copy
+    - navigation.sections
+    - navigation.footer
+    - search.suggest
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.arithmatex:
+      generic: true
+
+extra_javascript:
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Home: index.md
+  - Quickstart: quickstart.md
+  - The models: models.md
+  - Guide:
+      - Preparing inputs: inputs.md
+      - Reading a forecast: forecasts.md
+      - Events: events.md
+      - Hard constraints: constraints.md
+      - The maximum-entropy tilt: maxent.md
+      - Long horizons and performance: runtime.md
+  - Coming from another model: migrating.md
+  - Benchmarks: benchmarks.md
+  - The ONNX contract: onnx-contract.md
+  - The Uncertainty Engine: uncertainty-engine.md
+  - API reference: api.md
