@@ -5,9 +5,9 @@ Joint sample paths that respect hard constraints, from models of 1.2M and 4.7M p
 
 **Why Bantham.** Engineering decisions turn on the probability of the outcome that must not happen, and Bantham answers that question directly, from a model small enough to run next to the asset.
 
-![Eight of 128 forecast paths of turbine outlet temperature against the alarm threshold, and the probability of having crossed it by each second](https://raw.githubusercontent.com/digiLab-ai/bantham/main/docs/assets/turbofan-threshold.png)
+![128 forecast paths of turbine outlet temperature for the next ten minutes against the alarm threshold, with the chance of crossing it and when](https://raw.githubusercontent.com/digiLab-ai/bantham/main/docs/assets/turbofan-threshold.png)
 
-*Will it cross the alarm threshold, and when? One held-out window of the N-CMAPSS turbofan, forecast by Bantham-1.2M with its guide. The flight plan opens the throttle at 16 seconds; 112 of the 128 joint paths cross the threshold, most at 17 to 18 seconds. The engine crossed at 17.*
+*Will it cross the alarm threshold, and when? One window from an N-CMAPSS turbofan engine held out from training, forecast by Bantham-1.2M with its guide. The flight plan opens the throttle 2 min 40 s ahead; 113 of the 128 joint paths cross the threshold, most of them between 2 min 50 s and 3 min 10 s. The engine crossed at 2 min 50 s.*
 
 Bantham forecasts several channels of one asset at once — a pump's flow and pressure, a transformer's winding and oil temperatures, a river's level and discharge — from their recent history and the covariates known ahead (a setpoint, a schedule, a weather forecast). It returns quantiles and joint sample paths in the series' own units, and it knows that a flow is not negative and a tank does not overfill.
 
