@@ -1,0 +1,1320 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="digiLab's small zero-shot time-series foundation model for engineering and physical systems">
+      
+      
+      
+        <link rel="canonical" href="https://digilab-ai.github.io/bantham/onnx-contract/">
+      
+      
+        <link rel="prev" href="../benchmarks/">
+      
+      
+        <link rel="next" href="../uncertainty-engine/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>The ONNX contract - Bantham</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#the-onnx-contract" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Bantham" class="md-header__button md-logo" aria-label="Bantham" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Bantham
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              The ONNX contract
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/digiLab-ai/bantham" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    digiLab-ai/bantham
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Bantham" class="md-nav__button md-logo" aria-label="Bantham" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Bantham
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/digiLab-ai/bantham" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    digiLab-ai/bantham
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../inputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preparing inputs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../forecasts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading a forecast
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../constraints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hard constraints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maxent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The maximum-entropy tilt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Long horizons and performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migrating/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coming from another model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The ONNX contract
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The ONNX contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Metadata
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Outputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#guided-graphs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Guided graphs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#serving-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Serving notes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#guarantees-a-client-can-rely-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Guarantees a client can rely on
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#versioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versioning
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../uncertainty-engine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Uncertainty Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Metadata
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Outputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#guided-graphs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Guided graphs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#serving-notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Serving notes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#guarantees-a-client-can-rely-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Guarantees a client can rely on
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#versioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versioning
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="the-onnx-contract">The ONNX contract<a class="headerlink" href="#the-onnx-contract" title="Permanent link">&para;</a></h1>
+<p>A released Bantham graph is a plain ONNX file. This package is one client of it;
+anything that runs ONNX — a Java service, a C++ controller, a browser — can serve
+Bantham by honouring the contract below. The reference implementation of the
+preprocessing is <code>bantham.scaling</code> and <code>bantham.tokens</code>; of the postprocessing,
+<code>ScaledWindows.quantiles_to_series_units</code> and <code>paths_to_series_units</code>.</p>
+<p>Dimensions: <code>n</code> windows, <code>C</code> channels, <code>T</code> target channels, <code>L</code> context steps,
+<code>H</code> horizon steps, <code>P = (L + H) / patch</code> tokens per channel, <code>Q</code> quantile levels,
+<code>K</code> sample paths.</p>
+<h2 id="metadata">Metadata<a class="headerlink" href="#metadata" title="Permanent link">&para;</a></h2>
+<p>The graph's <code>metadata_props</code> carry its spec. A <code>config.json</code> beside the graph with
+the same keys is the fallback for tooling that cannot read ONNX metadata.</p>
+<table>
+<thead>
+<tr>
+<th>key</th>
+<th>type</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>str</td>
+<td>model name</td>
+</tr>
+<tr>
+<td><code>context_length</code></td>
+<td>int</td>
+<td><code>L</code></td>
+</tr>
+<tr>
+<td><code>horizon</code></td>
+<td>int</td>
+<td><code>H</code></td>
+</tr>
+<tr>
+<td><code>patch</code></td>
+<td>int</td>
+<td>steps per token; divides <code>L</code> and <code>L + H</code></td>
+</tr>
+<tr>
+<td><code>quantile_levels</code></td>
+<td>JSON list</td>
+<td>the <code>Q</code> levels, ascending, in output order</td>
+</tr>
+<tr>
+<td><code>reference_scale</code></td>
+<td>float</td>
+<td><code>ρ</code> in the preprocessing below</td>
+</tr>
+<tr>
+<td><code>scaling</code></td>
+<td>str</td>
+<td><code>relative</code> (also when absent), <code>absolute</code> or <code>v0</code>: how the scale is formed</td>
+</tr>
+<tr>
+<td><code>scale_target_rel</code>, <code>scale_target_abs</code></td>
+<td>float</td>
+<td>the two floors on a target's scale under <code>scaling = v0</code></td>
+</tr>
+<tr>
+<td><code>num_paths</code></td>
+<td>int</td>
+<td>default <code>K</code>; 0 when the graph has no path lane</td>
+</tr>
+<tr>
+<td><code>channel_agnostic</code></td>
+<td>bool</td>
+<td>one set of weights for any <code>C</code></td>
+</tr>
+<tr>
+<td><code>parameters</code></td>
+<td>int</td>
+<td>parameter count (informational)</td>
+</tr>
+<tr>
+<td><code>max_channels</code></td>
+<td>int</td>
+<td>the most channels <code>C</code> one window may carry (32 in the v0 graphs)</td>
+</tr>
+<tr>
+<td><code>guided</code></td>
+<td>bool</td>
+<td>the graph applies a guide inside (see <em>Guided graphs</em>); absent means no</td>
+</tr>
+<tr>
+<td><code>guide_candidates</code></td>
+<td>str</td>
+<td>the candidates behind <code>guide_weights</code>, comma-separated, in output order</td>
+</tr>
+<tr>
+<td><code>guide_min_history</code></td>
+<td>int</td>
+<td>steps a target needs between its first observed value and the forecast origin for the guide to act</td>
+</tr>
+</tbody>
+</table>
+<h2 id="inputs">Inputs<a class="headerlink" href="#inputs" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>dtype</th>
+<th>shape</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tokens</code></td>
+<td>float32</td>
+<td><code>(n, C, P, 2·patch)</code></td>
+<td>each token: <code>patch</code> scaled values then <code>patch</code> observed flags (0/1)</td>
+</tr>
+<tr>
+<td><code>roles</code></td>
+<td>int64</td>
+<td><code>(C,)</code></td>
+<td>0 target, 1 past-only, 2 known-future</td>
+</tr>
+<tr>
+<td><code>targets</code></td>
+<td>int64</td>
+<td><code>(T,)</code></td>
+<td>indices of the target channels, ascending (the released graphs take this; a graph may instead derive it from <code>roles</code>)</td>
+</tr>
+<tr>
+<td><code>floor</code></td>
+<td>float32</td>
+<td><code>(n, T)</code></td>
+<td>lower bound per target, in <strong>scaled</strong> units; <code>-inf</code> for none</td>
+</tr>
+<tr>
+<td><code>ceiling</code></td>
+<td>float32</td>
+<td><code>(n, T)</code></td>
+<td>upper bound per target, in scaled units; <code>+inf</code> for none</td>
+</tr>
+<tr>
+<td><code>eps</code></td>
+<td>float32</td>
+<td><code>(n, K, noise_dim)</code></td>
+<td>one standard-normal draw per particle, entering the path lane's prompt</td>
+</tr>
+<tr>
+<td><code>noise</code></td>
+<td>float32</td>
+<td><code>(n, K, S·M, T, Hp, d)</code></td>
+<td>standard-normal draws for the recursion: one <code>(T·Hp, d)</code> tensor per inner call, <code>S</code> outer steps × <code>M</code> inner cycles, <code>Hp = H / patch</code>, <code>d</code> the model width</td>
+</tr>
+</tbody>
+</table>
+<p><code>tokens</code> are built as follows. For each window and channel, with the context rows
+<code>x[0:L]</code>: <code>loc</code> is the mean of the observed context values and <code>sd</code> their
+population standard deviation (<code>loc = 0</code>, <code>sd = 0</code> when none is observed). With
+<code>scaling = relative</code>:</p>
+<ul>
+<li>a known-future channel whose <code>sd ≤ 1e-6·|loc|</code> (flat, or never observed, over
+  the context) takes <code>sd</code> from all its observed rows, context and horizon
+  together, and, when none of its context is observed, <code>loc</code> from them too;</li>
+<li><code>scale = max(sd, 1e-6·|loc|) · sqrt(1 + ρ²)</code>, or <code>scale = 1</code> where that is zero.</li>
+</ul>
+<p>With <code>scaling = absolute</code>, <code>scale = sqrt(sd² + ρ²)</code>, <code>ρ</code> in the series' units —
+the map the released weights were trained with; it depends on the units, so this
+package uses it only on request. Either way <code>ρ</code> is <code>reference_scale</code>. Then
+<code>scaled = clip((x − loc) / scale, −30, 30)</code>, the range seen in training.</p>
+<p>With <code>scaling = v0</code>, the map the v0 weights were trained with and the one their
+graphs declare: <code>loc</code> as above; for a target channel
+<code>scale = sqrt(sd² + (r·a)² + e²)</code>, with <code>a</code> the mean absolute observed context
+value, <code>r = scale_target_rel</code> and <code>e = scale_target_abs</code>; for every other channel
+<code>scale = sqrt(sd² + ρ²)</code>; and <code>scaled = (x − loc) / scale</code> with no clipping.</p>
+<p>In every mode the <em>visible</em> mask is the observed mask with the horizon rows of every channel but
+the known-future ones set to false; values are zeroed where not visible; and
+<code>(n, L + H, C)</code> values and flags are folded into <code>(n, C, P, 2·patch)</code> tokens,
+values first. <code>floor = (lower − loc) / scale</code> and <code>ceiling = (upper − loc) / scale</code>
+for the target channels, unclipped.</p>
+<p>The symbolic dimension names in <code>eps</code> and <code>noise</code> (<code>n</code>, <code>K</code>, <code>T</code>, <code>H</code>, <code>C</code>) are
+how this package sizes the draws; every other dimension is concrete in the graph.
+The released graphs carry <code>noise_dim</code>, <code>outer_steps</code>, <code>inner_cycles</code> and <code>d_model</code>
+in their metadata as well, for the record.</p>
+<h2 id="outputs">Outputs<a class="headerlink" href="#outputs" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>name</th>
+<th>dtype</th>
+<th>shape</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>quantiles</code></td>
+<td>float32</td>
+<td><code>(n, T, H, Q)</code></td>
+<td>the quantile lane in scaled units; levels never cross</td>
+</tr>
+<tr>
+<td><code>paths</code></td>
+<td>float32</td>
+<td><code>(n, K, T, H)</code></td>
+<td>sample paths in scaled units, each inside <code>[floor, ceiling]</code></td>
+</tr>
+<tr>
+<td><code>scores</code></td>
+<td>float32</td>
+<td><code>(n, 3)</code></td>
+<td>optional, and not in the v0 graphs: the quantile lane's heads (predicted pinball loss in log space, convergence logit, coverage logit)</td>
+</tr>
+<tr>
+<td><code>guide_weights</code></td>
+<td>float32</td>
+<td><code>(n, T, E, H)</code></td>
+<td>guided graphs only: the share of the centre given to each of the <code>E</code> candidates at each step; sums to one over <code>E</code></td>
+</tr>
+<tr>
+<td><code>guide_spread</code></td>
+<td>float32</td>
+<td><code>(n, T)</code></td>
+<td>guided graphs only: the factor applied to the spread about the centre</td>
+</tr>
+</tbody>
+</table>
+<p>Back to the series' units: <code>quantiles · scale[target] + loc[target]</code>, and the same
+for <code>paths</code>.</p>
+<h2 id="guided-graphs">Guided graphs<a class="headerlink" href="#guided-graphs" title="Permanent link">&para;</a></h2>
+<p>A guided graph (<code>guided = true</code>) takes the same inputs and returns <code>quantiles</code>
+and <code>paths</code> already guided, so a client serves it exactly as it serves an
+unguided one. Inside, the graph runs the backbone a second time on the window
+shifted one horizon back (the backcast, with the same <code>eps</code> and <code>noise</code>), scores
+the backbone and four simple candidates against what was then observed, and two
+small networks, one per lane, set the centre and the spread: the centre is a
+weighted mix of the backbone's median and the candidates (<code>guide_candidates</code>:
+the backbone, an input-response fit on the known-future channels, a seasonal
+copy, a straight-line drift, the last observed value), and the spread about it
+is the backbone's own times <code>guide_spread</code>. <code>guide_weights</code> and <code>guide_spread</code>
+report what the path lane's guide decided.</p>
+<p>A window whose targets have fewer than <code>guide_min_history</code> steps between their
+first observed value and the forecast origin has too little history for a
+backcast. The graph returns it unguided: the backbone has all the weight and the
+spread factor is 1.</p>
+<p>The guide acts on one native horizon. For a longer horizon this package forecasts
+the first chunk with the guided graph and rolls the paths out with the unguided
+graph of the same model (<code>Forecaster(..., continuation=)</code>); a client doing its own
+rollout should do the same.</p>
+<h2 id="serving-notes">Serving notes<a class="headerlink" href="#serving-notes" title="Permanent link">&para;</a></h2>
+<p>The v0 graphs have 10,000 to 21,000 nodes. ONNX Runtime's buffer-reuse planning at
+session creation grows faster than the node count and dominates their load time;
+turn it off (<code>SessionOptions.enable_mem_reuse = False</code>, as this package does) and a
+graph loads in seconds with identical outputs. See
+<a href="../runtime/#loading">loading</a>.</p>
+<h2 id="guarantees-a-client-can-rely-on">Guarantees a client can rely on<a class="headerlink" href="#guarantees-a-client-can-rely-on" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>quantiles</code> are monotone in the level for every point.</li>
+<li>Every value of <code>paths</code> lies within the floor and ceiling passed in.</li>
+<li>The graph is deterministic given its inputs; all randomness enters through
+  <code>eps</code> and <code>noise</code>, so a seed is a seed.</li>
+<li>Only <code>tokens</code>, <code>roles</code>, <code>targets</code>, <code>floor</code> and <code>ceiling</code> feed the quantile lane;
+  a client that wants no paths may skip the <code>paths</code> output (and must still feed
+  <code>eps</code> and <code>noise</code> of a valid shape, with <code>K = 1</code>, if the graph declares them).</li>
+<li>One graph fixes one geometry (<code>context_length</code>, <code>horizon</code>). A shorter history is
+  left-padded with gaps by this package; a shorter horizon is read off the front of
+  the output.</li>
+<li>A window may carry at most <code>max_channels</code> channels when the graph declares it.</li>
+</ul>
+<h2 id="versioning">Versioning<a class="headerlink" href="#versioning" title="Permanent link">&para;</a></h2>
+<p>The contract is versioned with the package: a change to an input or output name,
+dtype or shape is a major version. New optional inputs, outputs or metadata keys
+are minor.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../benchmarks/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Benchmarks">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Benchmarks
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../uncertainty-engine/" class="md-footer__link md-footer__link--next" aria-label="Next: The Uncertainty Engine">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                The Uncertainty Engine
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; digiLab Solutions Ltd. Apache-2.0.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.copy", "navigation.sections", "navigation.footer", "search.suggest"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

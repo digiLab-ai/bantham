@@ -1,0 +1,1190 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="digiLab's small zero-shot time-series foundation model for engineering and physical systems">
+      
+      
+      
+        <link rel="canonical" href="https://digilab-ai.github.io/bantham/quickstart/">
+      
+      
+        <link rel="prev" href="..">
+      
+      
+        <link rel="next" href="../models/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Quickstart - Bantham</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#quickstart" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Bantham" class="md-header__button md-logo" aria-label="Bantham" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Bantham
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Quickstart
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/digiLab-ai/bantham" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    digiLab-ai/bantham
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Bantham" class="md-nav__button md-logo" aria-label="Bantham" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Bantham
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/digiLab-ai/bantham" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    digiLab-ai/bantham
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-first-forecast-from-arrays" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A first forecast from arrays
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#with-covariates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        With covariates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-a-dataframe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From a DataFrame
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ask-a-question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ask a question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tailor-the-forecast-to-the-asset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tailor the forecast to the asset
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#score-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Score it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#without-the-weights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Without the weights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-the-shell" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the shell
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../inputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preparing inputs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../forecasts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading a forecast
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../constraints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hard constraints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maxent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The maximum-entropy tilt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Long horizons and performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migrating/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coming from another model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../onnx-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The ONNX contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../uncertainty-engine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Uncertainty Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-first-forecast-from-arrays" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A first forecast from arrays
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#with-covariates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        With covariates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-a-dataframe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From a DataFrame
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ask-a-question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ask a question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tailor-the-forecast-to-the-asset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tailor the forecast to the asset
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#score-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Score it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#without-the-weights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Without the weights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-the-shell" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From the shell
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="quickstart">Quickstart<a class="headerlink" href="#quickstart" title="Permanent link">&para;</a></h1>
+<h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;bantham[hub,pandas]&quot;</span>
+</code></pre></div>
+<p>The core needs only numpy and onnxruntime (<code>pip install bantham</code>). The extras add what particular features need: <code>hub</code> fetches weights from the Hugging Face Hub by repo id, <code>pandas</code> is for <code>build_context</code> and <code>predict_df</code>, <code>gluonts</code> for <code>to_gluonts_predictor</code>, and <code>notebook</code> for the example notebook (matplotlib, onnx, ipykernel).</p>
+<p>Python 3.11–3.14 on Linux, Windows and Apple Silicon (Intel Macs get the last onnxruntime that supports them). Weights are fetched from the Hugging Face Hub on first use and cached; pass a local folder or <code>.onnx</code> path to <code>from_pretrained</code> for an air-gapped install (<a href="../models/#loading-from-disk">the models</a>).</p>
+<h2 id="a-first-forecast-from-arrays">A first forecast from arrays<a class="headerlink" href="#a-first-forecast-from-arrays" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">bantham</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">bantham</span><span class="o">.</span><span class="n">Forecaster</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">&quot;digiLab-ai/bantham-1.2M&quot;</span><span class="p">)</span>   <span class="c1"># or &quot;digiLab-ai/bantham-4.7M&quot;</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>   <span class="c1"># context, native horizon, patch, quantile levels, whether it has a path lane</span>
+
+<span class="n">history</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="s2">&quot;bearing_temp.csv&quot;</span><span class="p">)</span>              <span class="c1"># (T,) one series, NaN where missing</span>
+<span class="n">fc</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">forecast</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">prediction_length</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span> <span class="n">floor</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="n">fc</span><span class="o">.</span><span class="n">median</span><span class="o">.</span><span class="n">shape</span>          <span class="c1"># (1, 1, 48)   series x targets x steps</span>
+<span class="n">fc</span><span class="o">.</span><span class="n">quantiles</span><span class="o">.</span><span class="n">shape</span>       <span class="c1"># (1, 1, 48, 11)</span>
+<span class="n">fc</span><span class="o">.</span><span class="n">paths</span><span class="o">.</span><span class="n">shape</span>           <span class="c1"># (1, 128, 1, 48)  joint sample paths, every one &gt;= 0</span>
+<span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">fc</span><span class="o">.</span><span class="n">interval</span><span class="p">(</span><span class="mf">0.9</span><span class="p">)</span>
+</code></pre></div>
+<p><code>context</code> can be <code>(T,)</code>, <code>(B, T)</code> or <code>(B, V, T)</code>: <code>B</code> series, <code>V</code> targets forecast jointly. Only the last <code>model.max_context</code> steps are read; a shorter history is padded. <code>prediction_length</code> is any length — beyond <code>model.native_horizon</code> the paths are rolled out, each continuing from its own history (<a href="../runtime/">details</a>).</p>
+<h2 id="with-covariates">With covariates<a class="headerlink" href="#with-covariates" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="n">fc</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">forecast</span><span class="p">(</span>
+    <span class="n">context</span><span class="p">,</span>                         <span class="c1"># (B, V, T) the targets&#39; history</span>
+    <span class="n">prediction_length</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span>
+    <span class="n">past_covariates</span><span class="o">=</span><span class="n">inlet_pressure</span><span class="p">,</span>  <span class="c1"># (B, Cp, T)      observed up to now only</span>
+    <span class="n">known_covariates</span><span class="o">=</span><span class="n">setpoint</span><span class="p">,</span>       <span class="c1"># (B, Ck, T + 48) known over the horizon too</span>
+    <span class="n">floor</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="kc">None</span><span class="p">],</span>               <span class="c1"># per target; or (B, V) per series and target</span>
+    <span class="n">ceiling</span><span class="o">=</span><span class="n">rated</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<h2 id="from-a-dataframe">From a DataFrame<a class="headerlink" href="#from-a-dataframe" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bantham</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_context</span>
+
+<span class="n">ctx</span> <span class="o">=</span> <span class="n">build_context</span><span class="p">(</span>
+    <span class="n">df</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;flow&quot;</span><span class="p">,</span> <span class="s2">&quot;level&quot;</span><span class="p">],</span> <span class="n">past</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;rain_obs&quot;</span><span class="p">],</span> <span class="n">known</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;rain_fcst&quot;</span><span class="p">],</span>
+    <span class="n">id_column</span><span class="o">=</span><span class="s2">&quot;site&quot;</span><span class="p">,</span> <span class="n">timestamp_column</span><span class="o">=</span><span class="s2">&quot;time&quot;</span><span class="p">,</span> <span class="n">prediction_length</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span>
+    <span class="n">future_df</span><span class="o">=</span><span class="n">rain_forecast</span><span class="p">,</span> <span class="n">calendar</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">infer_floor</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">describe</span><span class="p">())</span>
+<span class="n">fc</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">forecast</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span>         <span class="c1"># a Context unpacks itself; ctx.future_timestamps labels the result</span>
+</code></pre></div>
+<p>Or go straight from a long DataFrame to a long DataFrame, Chronos-2 style:</p>
+<div class="highlight"><pre><span></span><code><span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict_df</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">future_df</span><span class="o">=</span><span class="n">rain_forecast</span><span class="p">,</span> <span class="n">prediction_length</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span>
+                       <span class="n">id_column</span><span class="o">=</span><span class="s2">&quot;site&quot;</span><span class="p">,</span> <span class="n">timestamp_column</span><span class="o">=</span><span class="s2">&quot;time&quot;</span><span class="p">,</span> <span class="n">target</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;flow&quot;</span><span class="p">,</span> <span class="s2">&quot;level&quot;</span><span class="p">])</span>
+</code></pre></div>
+<h2 id="ask-a-question">Ask a question<a class="headerlink" href="#ask-a-question" title="Permanent link">&para;</a></h2>
+<p>Quantiles say how high it could be at 14:00. The joint paths say whether it will <em>stay</em> high, whether two things happen at once, and when:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bantham.events</span><span class="w"> </span><span class="kn">import</span> <span class="n">above</span><span class="p">,</span> <span class="n">below</span><span class="p">,</span> <span class="n">peak</span>
+
+<span class="n">fc</span><span class="o">.</span><span class="n">prob</span><span class="p">(</span><span class="n">above</span><span class="p">(</span><span class="s2">&quot;flow&quot;</span><span class="p">,</span> <span class="mi">120</span><span class="p">))</span>                       <span class="c1"># P(over 120 at some step), per series</span>
+<span class="n">fc</span><span class="o">.</span><span class="n">prob</span><span class="p">(</span><span class="n">above</span><span class="p">(</span><span class="s2">&quot;flow&quot;</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span><span class="o">.</span><span class="n">for_at_least</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>       <span class="c1"># ... for three consecutive steps</span>
+<span class="n">fc</span><span class="o">.</span><span class="n">prob</span><span class="p">(</span><span class="n">above</span><span class="p">(</span><span class="s2">&quot;flow&quot;</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">below</span><span class="p">(</span><span class="s2">&quot;level&quot;</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">))</span> <span class="c1"># both at the same step</span>
+<span class="n">fc</span><span class="o">.</span><span class="n">prob</span><span class="p">(</span><span class="n">peak</span><span class="p">(</span><span class="s2">&quot;level&quot;</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">2.5</span><span class="p">)</span>                      <span class="c1"># a feature of the whole path</span>
+<span class="n">fc</span><span class="o">.</span><span class="n">prob_by</span><span class="p">(</span><span class="n">above</span><span class="p">(</span><span class="s2">&quot;level&quot;</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">))</span>                   <span class="c1"># (B, H) P(it has happened by step h)</span>
+</code></pre></div>
+<p>Names come from the <code>Context</code>'s targets (or <code>target_names=</code>); plain indices (<code>above(0, 120)</code>) work for arrays. See <a href="../events/">Events</a>.</p>
+<h2 id="tailor-the-forecast-to-the-asset">Tailor the forecast to the asset<a class="headerlink" href="#tailor-the-forecast-to-the-asset" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># Tighten the limits after the fact; rate-limit the paths from the last reading.</span>
+<span class="n">fc</span> <span class="o">=</span> <span class="n">fc</span><span class="o">.</span><span class="n">constrain</span><span class="p">(</span><span class="n">upper</span><span class="o">=</span><span class="p">[</span><span class="n">tank_volume</span><span class="p">],</span> <span class="n">max_change</span><span class="o">=</span><span class="p">[</span><span class="n">max_pump_ramp</span><span class="p">])</span>
+
+<span class="c1"># Fold in what the site knows: the alarm is exceeded on 2% of shifts here.</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bantham</span><span class="w"> </span><span class="kn">import</span> <span class="n">event_probability</span>
+<span class="n">tilted</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">fc</span><span class="o">.</span><span class="n">tilt</span><span class="p">([</span><span class="n">event_probability</span><span class="p">(</span><span class="n">above</span><span class="p">(</span><span class="s2">&quot;flow&quot;</span><span class="p">,</span> <span class="n">alarm</span><span class="p">),</span> <span class="mf">0.02</span><span class="p">)])</span>
+<span class="n">tilted</span><span class="o">.</span><span class="n">prob</span><span class="p">(</span><span class="n">above</span><span class="p">(</span><span class="s2">&quot;flow&quot;</span><span class="p">,</span> <span class="n">alarm</span><span class="p">))</span>            <span class="c1"># 0.02</span>
+<span class="n">tilted</span><span class="o">.</span><span class="n">path_quantiles</span><span class="p">([</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">])</span>     <span class="c1"># the corrected cloud</span>
+<span class="n">info</span><span class="o">.</span><span class="n">ess</span>                                     <span class="c1"># how many paths the tilt is still worth</span>
+</code></pre></div>
+<p>See <a href="../constraints/">Hard constraints</a> and <a href="../maxent/">The maximum-entropy tilt</a>.</p>
+<h2 id="score-it">Score it<a class="headerlink" href="#score-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="n">y</span> <span class="o">=</span> <span class="n">actual</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:</span><span class="mi">48</span><span class="p">]</span>                                 <span class="c1"># (B, V, H)</span>
+<span class="n">bantham</span><span class="o">.</span><span class="n">crps</span><span class="p">(</span><span class="n">fc</span><span class="o">.</span><span class="n">paths</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">bantham</span><span class="o">.</span><span class="n">pinball</span><span class="p">(</span><span class="n">fc</span><span class="o">.</span><span class="n">quantiles</span><span class="p">,</span> <span class="n">fc</span><span class="o">.</span><span class="n">levels</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">bantham</span><span class="o">.</span><span class="n">coverage</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>                          <span class="c1"># about 0.9</span>
+<span class="n">bantham</span><span class="o">.</span><span class="n">skill</span><span class="p">(</span><span class="n">crps_bantham_by_set</span><span class="p">,</span> <span class="n">crps_seasonal_naive_by_set</span><span class="p">)</span>   <span class="c1"># % better than the baseline</span>
+</code></pre></div>
+<p><code>backtest_windows</code> cuts rolling origins out of one long record so you can score a few hundred of them before you trust the model on your data (<a href="../inputs/#checking-a-setup-backtest_windows">inputs</a>).</p>
+<h2 id="without-the-weights">Without the weights<a class="headerlink" href="#without-the-weights" title="Permanent link">&para;</a></h2>
+<p><code>bantham.synthetic.persistence_graph</code> writes a stand-in graph with the real model's
+inputs, outputs and metadata (it needs <code>onnx</code>: <code>pip install "bantham[notebook]"</code>).
+It forecasts the way an engineer would without a model — the last observed value,
+or with <code>period</code> set, yesterday's shape shifted to start from it (seasonal-naive
+with level adjustment) — with a spread growing like √(lead time). It is for
+exercising the plumbing and as the baseline, not for judging the model:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bantham</span><span class="w"> </span><span class="kn">import</span> <span class="n">Forecaster</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bantham.synthetic</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_spec</span><span class="p">,</span> <span class="n">persistence_graph</span>
+
+<span class="n">spec</span> <span class="o">=</span> <span class="n">default_spec</span><span class="p">(</span><span class="n">context_length</span><span class="o">=</span><span class="mi">192</span><span class="p">,</span> <span class="n">horizon</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span> <span class="n">patch</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">persistence_graph</span><span class="p">(</span><span class="s2">&quot;stand-in.onnx&quot;</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="mi">96</span><span class="p">)</span>  <span class="c1"># 15-min data: one day</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">Forecaster</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="from-the-shell">From the shell<a class="headerlink" href="#from-the-shell" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>bantham<span class="w"> </span>info<span class="w"> </span>digiLab-ai/bantham-1.2M
+bantham<span class="w"> </span>forecast<span class="w"> </span>pump.csv<span class="w"> </span>--targets<span class="w"> </span>flow<span class="w"> </span>--future<span class="w"> </span>setpoint<span class="w"> </span>--lower<span class="w"> </span><span class="nv">flow</span><span class="o">=</span><span class="m">0</span><span class="w"> </span>--out<span class="w"> </span>forecast.csv
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href=".." class="md-footer__link md-footer__link--prev" aria-label="Previous: Home">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Home
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../models/" class="md-footer__link md-footer__link--next" aria-label="Next: The models">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                The models
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; digiLab Solutions Ltd. Apache-2.0.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.copy", "navigation.sections", "navigation.footer", "search.suggest"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
