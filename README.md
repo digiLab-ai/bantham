@@ -5,7 +5,7 @@ Joint sample paths that respect hard constraints, from models of 1.2M and 4.7M p
 
 **Why Bantham.** Engineering decisions turn on the probability of the outcome that must not happen, and Bantham answers that question directly, from a model small enough to run next to the asset.
 
-![Eight of 128 forecast paths of turbine outlet temperature against the alarm threshold, and the probability of having crossed it by each second](docs/assets/turbofan-threshold.png)
+![Eight of 128 forecast paths of turbine outlet temperature against the alarm threshold, and the probability of having crossed it by each second](https://raw.githubusercontent.com/digiLab-ai/bantham/main/docs/assets/turbofan-threshold.png)
 
 *Will it cross the alarm threshold, and when? One held-out window of the N-CMAPSS turbofan, forecast by Bantham-1.2M with its guide. The flight plan opens the throttle at 16 seconds; 112 of the 128 joint paths cross the threshold, most at 17 to 18 seconds. The engine crossed at 17.*
 
@@ -13,7 +13,7 @@ Bantham forecasts several channels of one asset at once — a pump's flow and pr
 
 It is small on purpose. A model of a few megabytes forecasts a signal on one CPU thread in tens of milliseconds, inside the system the data already lives in, with no GPU and no call to anyone's API. A guide of a few thousand parameters steers each forecast at inference, which is how a model this size finishes ahead of ones several times larger on real engineering data ([results](#results)).
 
-![CRPS relative to Timestral-5M against model size on 48 real engineering test sets; Bantham-1.2M and Bantham-4.7M sit below models many times larger](docs/assets/accuracy-vs-size.png)
+![CRPS relative to Timestral-5M against model size on 48 real engineering test sets; Bantham-1.2M and Bantham-4.7M sit below models many times larger](https://raw.githubusercontent.com/digiLab-ai/bantham/main/docs/assets/accuracy-vs-size.png)
 
 *Accuracy against size on 48 real engineering test sets: CRPS relative to Timestral-5M, lower is better. Teal points are Bantham; at each size the backbone is on top and the same model with its guide is below.*
 
@@ -39,7 +39,7 @@ fc.prob(hot.for_at_least(6))                # ... for six consecutive steps: sus
 fc.prob_by(hot)                             # (B, 64)  P(it has happened by step h): time to threshold
 ```
 
-**Start here:** [`examples/transformer_top_oil.ipynb`](examples/transformer_top_oil.ipynb) — a power transformer forecast 12 hours ahead with the IEEE C57.91 thermal model as the asset: the inputs and their roles, the forecast and its sample paths, the physical floor and rate limit, the probability of crossing each operating limit by lead time, the maximum-entropy tilt against the site's records, and the scores against what happened. It runs with no download, on a stand-in with the real model's interface that forecasts like the seasonal-naive baseline ([`bantham.synthetic`](src/bantham/synthetic.py)); point `WEIGHTS` in its first cell at a Hub repo id to run it on a released model.
+**Start here:** [`examples/transformer_top_oil.ipynb`](https://github.com/digiLab-ai/bantham/blob/main/examples/transformer_top_oil.ipynb) — a power transformer forecast 12 hours ahead with the IEEE C57.91 thermal model as the asset: the inputs and their roles, the forecast and its sample paths, the physical floor and rate limit, the probability of crossing each operating limit by lead time, the maximum-entropy tilt against the site's records, and the scores against what happened. It runs with no download, on a stand-in with the real model's interface that forecasts like the seasonal-naive baseline ([`bantham.synthetic`](https://github.com/digiLab-ai/bantham/blob/main/src/bantham/synthetic.py)); point `WEIGHTS` in its first cell at a Hub repo id to run it on a released model.
 
 ## Install
 
@@ -58,7 +58,7 @@ git clone https://github.com/digiLab-ai/bantham.git && cd bantham
 make setup && code .
 ```
 
-Poetry creates the virtualenv inside the project and the repo carries its `.vscode/` setup, so the interpreter, the Jupyter kernel, the test runner and Ruff-on-save are configured when the folder opens. Open the notebook, pick the `.venv` kernel if asked, Run All. Details in [`examples/README.md`](examples/README.md).
+Poetry creates the virtualenv inside the project and the repo carries its `.vscode/` setup, so the interpreter, the Jupyter kernel, the test runner and Ruff-on-save are configured when the folder opens. Open the notebook, pick the `.venv` kernel if asked, Run All. Details in [`examples/README.md`](https://github.com/digiLab-ai/bantham/blob/main/examples/README.md).
 
 ## Inputs
 
@@ -69,7 +69,7 @@ Poetry creates the virtualenv inside the project and the repo carries its `.vsco
 | `known_covariates` | `(B, Ck, T + H)` | past and horizon | a weather forecast, a schedule, the calendar |
 | `floor`, `ceiling` | scalar, `(V,)` or `(B, V)` | always | 0 for a flow; a rated capacity |
 
-Missing values are `NaN` and stay that way — the model is trained to see gaps, so a dropped sensor reading is a gap, not a zero. Every channel is put on its own scale before it reaches the model and mapped back afterwards, so forecasts come back in the series' own units and bounds in those units travel through exactly. The released graphs say which map they were trained with and the package applies it; the one thing to know is that a covariate that is tiny in its own units is better rescaled first ([inputs](docs/inputs.md#units-do-not-matter)). From a DataFrame:
+Missing values are `NaN` and stay that way — the model is trained to see gaps, so a dropped sensor reading is a gap, not a zero. Every channel is put on its own scale before it reaches the model and mapped back afterwards, so forecasts come back in the series' own units and bounds in those units travel through exactly. The released graphs say which map they were trained with and the package applies it; the one thing to know is that a covariate that is tiny in its own units is better rescaled first ([inputs](https://github.com/digiLab-ai/bantham/blob/main/docs/inputs.md#units-do-not-matter)). From a DataFrame:
 
 ```python
 from bantham import build_context
@@ -79,20 +79,20 @@ ctx = build_context(df, target=["flow", "level"], past=["rain_obs"], known=["rai
 fc = model.forecast(ctx)                    # ctx.future_timestamps labels the result
 ```
 
-Also in [`bantham.context`](docs/inputs.md): `stack_series` (ragged arrays to `(B, V, T)`), `calendar_features`, `regularise` (irregular rows onto a regular grid), `infer_bounds`, `backtest_windows` (rolling origins over your own record, to score before you trust).
+Also in [`bantham.context`](https://github.com/digiLab-ai/bantham/blob/main/docs/inputs.md): `stack_series` (ragged arrays to `(B, V, T)`), `calendar_features`, `regularise` (irregular rows onto a regular grid), `infer_bounds`, `backtest_windows` (rolling origins over your own record, to score before you trust).
 
 ## What is in the box
 
-- **`Forecaster`** — loads the graph, prepares the inputs, decodes quantiles and joint sample paths in the series' units; any horizon, with paths rolled out one by one past the model's native 64 steps. [`docs/quickstart.md`](docs/quickstart.md), [`docs/runtime.md`](docs/runtime.md)
-- **Guides** — each model's pre-trained guide is inside the graph that loads by default, so a guided forecast is the same call and needs no extra code; `fc.guide_weights` and `fc.guide_spread` report what it decided. `guided=False` loads the backbone alone. [`docs/models.md`](docs/models.md)
-- **Events** — `above`, `below`, `between`, `rises_by`, `peak`, `total`, …, with `for_at_least`, `within`, `during`, `&`, `|`, `~`: engineering questions as probabilities, read off the joint paths. [`docs/events.md`](docs/events.md)
-- **Hard constraints** — a floor and ceiling per target (or per series and target), enforced inside the graph, and a rate limit per step; `Forecast.constrain` tightens them per asset without re-running the model. [`docs/constraints.md`](docs/constraints.md)
-- **The maximum-entropy tilt** — fold what the site knows into the forecast cloud with the smallest possible change: `event_probability(above("temp", alarm).for_at_least(4), 0.02)`, `expected(total("energy"), 410)`. Exact, convex, and it reports when what you asked for is not reachable. [`docs/maxent.md`](docs/maxent.md)
+- **`Forecaster`** — loads the graph, prepares the inputs, decodes quantiles and joint sample paths in the series' units; any horizon, with paths rolled out one by one past the model's native 64 steps. [`docs/quickstart.md`](https://github.com/digiLab-ai/bantham/blob/main/docs/quickstart.md), [`docs/runtime.md`](https://github.com/digiLab-ai/bantham/blob/main/docs/runtime.md)
+- **Guides** — each model's pre-trained guide is inside the graph that loads by default, so a guided forecast is the same call and needs no extra code; `fc.guide_weights` and `fc.guide_spread` report what it decided. `guided=False` loads the backbone alone. [`docs/models.md`](https://github.com/digiLab-ai/bantham/blob/main/docs/models.md)
+- **Events** — `above`, `below`, `between`, `rises_by`, `peak`, `total`, …, with `for_at_least`, `within`, `during`, `&`, `|`, `~`: engineering questions as probabilities, read off the joint paths. [`docs/events.md`](https://github.com/digiLab-ai/bantham/blob/main/docs/events.md)
+- **Hard constraints** — a floor and ceiling per target (or per series and target), enforced inside the graph, and a rate limit per step; `Forecast.constrain` tightens them per asset without re-running the model. [`docs/constraints.md`](https://github.com/digiLab-ai/bantham/blob/main/docs/constraints.md)
+- **The maximum-entropy tilt** — fold what the site knows into the forecast cloud with the smallest possible change: `event_probability(above("temp", alarm).for_at_least(4), 0.02)`, `expected(total("energy"), 410)`. Exact, convex, and it reports when what you asked for is not reachable. [`docs/maxent.md`](https://github.com/digiLab-ai/bantham/blob/main/docs/maxent.md)
 - **Proper scores** — CRPS (fair and weighted), pinball loss, coverage, width and skill against a baseline, per forecast point so they can be cut by asset, channel or lead time.
-- **The calls other libraries make** — `forecast(...)` as Timestral; `predict_quantiles(...)` and `predict_df(...)` as Chronos-2; `to_gluonts_predictor(...)` for GIFT-Eval; an fev-bench adapter. [`docs/migrating.md`](docs/migrating.md)
+- **The calls other libraries make** — `forecast(...)` as Timestral; `predict_quantiles(...)` and `predict_df(...)` as Chronos-2; `to_gluonts_predictor(...)` for GIFT-Eval; an fev-bench adapter. [`docs/migrating.md`](https://github.com/digiLab-ai/bantham/blob/main/docs/migrating.md)
 - **A CLI** — `bantham info` and `bantham forecast` for a CSV in, quantiles out.
 
-The graph's inputs and outputs are a documented contract — [`docs/onnx-contract.md`](docs/onnx-contract.md) — so Bantham can be served from any ONNX Runtime binding, not only this package. The full documentation site is in [`docs/`](docs/index.md) (`make docs` serves it).
+The graph's inputs and outputs are a documented contract — [`docs/onnx-contract.md`](https://github.com/digiLab-ai/bantham/blob/main/docs/onnx-contract.md) — so Bantham can be served from any ONNX Runtime binding, not only this package. The full documentation site is in [`docs/`](https://github.com/digiLab-ai/bantham/blob/main/docs/index.md) (`make docs` serves it).
 
 ## Coming from another model
 
@@ -112,7 +112,7 @@ Bantham is a surf beach in Devon. Version 0 is a set of two models, named by the
 | **Bantham-1.2M** | 1.2M | 6.5 MB · 5.7 MB | 512 | 64 per pass, longer by rollout | [`digiLab-ai/bantham-1.2M`](https://huggingface.co/digiLab-ai/bantham-1.2M) |
 | **Bantham-4.7M** | 4.7M | 20.2 MB · 19.4 MB | 512 | 64 per pass, longer by rollout | [`digiLab-ai/bantham-4.7M`](https://huggingface.co/digiLab-ai/bantham-4.7M) |
 
-Each repo holds two graphs with the same inputs. The one that loads by default carries the model's pre-trained guide; `from_pretrained(repo, guided=False)` loads the backbone alone, which is about twice as fast. How to choose, what the guide does and how the files are laid out: [`docs/models.md`](docs/models.md). The model cards are in [`hub/`](hub/README.md).
+Each repo holds two graphs with the same inputs. The one that loads by default carries the model's pre-trained guide; `from_pretrained(repo, guided=False)` loads the backbone alone, which is about twice as fast. How to choose, what the guide does and how the files are laid out: [`docs/models.md`](https://github.com/digiLab-ai/bantham/blob/main/docs/models.md). The model cards are in [`hub/`](https://github.com/digiLab-ai/bantham/blob/main/hub/README.md).
 
 Bantham is trained on real engineering and physical time series, physics simulations and synthetic priors — not on the public benchmark collections.
 
@@ -129,18 +129,18 @@ On 48 test sets of real engineering data (turbomachinery and process plant, batt
 
 The guide figures are on datasets the guide has not seen. On the same sets, every value on the backbones' sample paths is inside its physical bounds, and the 90% interval of the paths covers a median of 90.8% (1.2M) and 90.4% (4.7M) of outcomes. One guided forecast of a single signal with 32 paths takes 55 ms (1.2M) and 118 ms (4.7M) in ONNX Runtime on one CPU thread.
 
-The full comparison, the method and a worked example are in the technical report (arXiv link to follow). What is measured and how: [`docs/benchmarks.md`](docs/benchmarks.md). Bantham is not a general-purpose forecaster: series with no physical process behind them, such as retail sales or web traffic, are not what it was trained for.
+The full comparison, the method and a worked example are in the technical report (arXiv link to follow). What is measured and how: [`docs/benchmarks.md`](https://github.com/digiLab-ai/bantham/blob/main/docs/benchmarks.md). Bantham is not a general-purpose forecaster: series with no physical process behind them, such as retail sales or web traffic, are not what it was trained for.
 
 ## The Uncertainty Engine
 
-Bantham is the open model. The pre-trained guides, the hard projection, the events and the maximum-entropy tilt in this package are the inference-time steps that need nothing but the released graphs. digiLab's [Uncertainty Engine](https://digilab.ai) is where Bantham does the rest of its work: guides fitted to your own asset or trained towards a goal, guided inference-time reasoning that reshapes the predictive under soft constraints (the method of our NeurIPS paper, [Boosting Inference with Guided Reasoning](https://arxiv.org/abs/2605.25230)), per-asset fine-tuning, calibration and drift assurance, and fleet-scale deployment. If you are putting a forecast in front of a decision that matters, start there: [`docs/uncertainty-engine.md`](docs/uncertainty-engine.md).
+Bantham is the open model. The pre-trained guides, the hard projection, the events and the maximum-entropy tilt in this package are the inference-time steps that need nothing but the released graphs. digiLab's [Uncertainty Engine](https://digilab.ai) is where Bantham does the rest of its work: guides fitted to your own asset or trained towards a goal, guided inference-time reasoning that reshapes the predictive under soft constraints (the method of our NeurIPS paper, [Boosting Inference with Guided Reasoning](https://arxiv.org/abs/2605.25230)), per-asset fine-tuning, calibration and drift assurance, and fleet-scale deployment. If you are putting a forecast in front of a decision that matters, start there: [`docs/uncertainty-engine.md`](https://github.com/digiLab-ai/bantham/blob/main/docs/uncertainty-engine.md).
 
 ## Citing
 
-A. Corbett, T. Dodwell and C. Van den Elsen, *Bantham: a set of small probabilistic forecasters for engineering time series*, digiLab technical report, December 2026. The arXiv link will be added here and to [`CITATION.cff`](CITATION.cff) when the report is posted.
+A. Corbett, T. Dodwell and C. Van den Elsen, *Bantham: a set of small probabilistic forecasters for engineering time series*, digiLab technical report, December 2026. The arXiv link will be added here and to [`CITATION.cff`](https://github.com/digiLab-ai/bantham/blob/main/CITATION.cff) when the report is posted.
 
 ## Licence
 
-Apache License 2.0 — code and weights. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
+Apache License 2.0 — code and weights. See [`LICENSE`](https://github.com/digiLab-ai/bantham/blob/main/LICENSE) and [`NOTICE`](https://github.com/digiLab-ai/bantham/blob/main/NOTICE).
 
 Bantham is a [digiLab](https://digilab.ai) model, built in Bristol and Exeter.

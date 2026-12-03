@@ -1,7 +1,7 @@
 [project]
 name = "bantham"
 version = "0.1.0"
-description = "digiLab's small zero-shot time-series foundation model for engineering and physical systems: probabilistic forecasts that respect hard constraints, served from ONNX."
+description = "Bantham: digiLab's small probabilistic forecasters for engineering and physical time series. Joint sample paths that respect hard constraints, served from ONNX."
 authors = [
     { name = "Tim Dodwell", email = "tim@digilab.ai" },
     { name = "Andrew Corbett", email = "andy@digilab.co.uk" },
