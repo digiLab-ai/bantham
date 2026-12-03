@@ -3,9 +3,19 @@
 **digiLab's small probabilistic forecasters for engineering and physical time series.**
 Joint sample paths that respect hard constraints, from models of 1.2M and 4.7M parameters served through ONNX Runtime on a CPU.
 
+**Why Bantham.** Engineering decisions turn on the probability of the outcome that must not happen, and Bantham answers that question directly, from a model small enough to run next to the asset.
+
+![Eight of 128 forecast paths of turbine outlet temperature against the alarm threshold, and the probability of having crossed it by each second](docs/assets/turbofan-threshold.png)
+
+*Will it cross the alarm threshold, and when? One held-out window of the N-CMAPSS turbofan, forecast by Bantham-1.2M with its guide. The flight plan opens the throttle at 16 seconds; 112 of the 128 joint paths cross the threshold, most at 17 to 18 seconds. The engine crossed at 17.*
+
 Bantham forecasts several channels of one asset at once — a pump's flow and pressure, a transformer's winding and oil temperatures, a river's level and discharge — from their recent history and the covariates known ahead (a setpoint, a schedule, a weather forecast). It returns quantiles and joint sample paths in the series' own units, and it knows that a flow is not negative and a tank does not overfill.
 
 It is small on purpose. A model of a few megabytes forecasts a signal on one CPU thread in tens of milliseconds, inside the system the data already lives in, with no GPU and no call to anyone's API. A guide of a few thousand parameters steers each forecast at inference, which is how a model this size finishes ahead of ones several times larger on real engineering data ([results](#results)).
+
+![CRPS relative to Timestral-5M against model size on 48 real engineering test sets; Bantham-1.2M and Bantham-4.7M sit below models many times larger](docs/assets/accuracy-vs-size.png)
+
+*Accuracy against size on 48 real engineering test sets: CRPS relative to Timestral-5M, lower is better. Teal points are Bantham; at each size the backbone is on top and the same model with its guide is below.*
 
 ```python
 import bantham
