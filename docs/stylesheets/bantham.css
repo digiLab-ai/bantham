@@ -643,6 +643,7 @@ html .md-footer-meta.md-typeset a { color: var(--bn-on-night); text-decoration-c
 .md-typeset .bn-card pre { margin: 0; }
 .md-typeset .bn-card pre > code { background: transparent; border-radius: 0; padding: 1.1rem 1.2rem 1.25rem; }
 .md-typeset .bn-card img { border: 0; border-radius: 0; padding: 1rem 1.1rem; }
+.md-typeset .bn-card img[src$="#only-dark"] { background: transparent; }
 .md-typeset .bn-split figure { margin: 0; }
 
 .bn-rows { border-top: 1px solid var(--bn-ink); }

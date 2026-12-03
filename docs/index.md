@@ -129,7 +129,8 @@ Every model is scored on identical windows. Bantham is built for driven, bounded
 <figure markdown>
 <div class="bn-card">
 <div class="bn-card__bar"><span class="bn-label">CRPS relative to Timestral-5M</span><span class="bn-label">Lower is better</span></div>
-<img src="assets/accuracy-vs-size.png" alt="CRPS relative to Timestral-5M against model size on 48 real engineering test sets, for Bantham-1.2M, Bantham-4.7M and other foundation models from 4M to 2.5B parameters">
+<img src="assets/accuracy-vs-size.png#only-light" alt="CRPS relative to Timestral-5M against model size on 48 real engineering test sets, for Bantham-1.2M, Bantham-4.7M and other foundation models from 4M to 2.5B parameters">
+<img src="assets/accuracy-vs-size-dark.png#only-dark" alt="CRPS relative to Timestral-5M against model size on 48 real engineering test sets, for Bantham-1.2M, Bantham-4.7M and other foundation models from 4M to 2.5B parameters">
 </div>
 <figcaption>Teal points are Bantham: at each size the backbone is on top and the same model with its guide is below.</figcaption>
 </figure>

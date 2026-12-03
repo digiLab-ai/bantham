@@ -7,7 +7,12 @@ Joint sample paths that respect hard constraints, from models of 1.2M and 4.7M p
 
 **Why Bantham.** Engineering decisions turn on the probability of the outcome that must not happen, and Bantham answers that question directly, from a model small enough to run next to the asset.
 
-[![128 forecast paths of turbine outlet temperature for the next ten minutes against the alarm threshold, with the chance of crossing it and when](https://raw.githubusercontent.com/digiLab-ai/bantham/main/docs/assets/turbofan-threshold.png)](https://digilab-ai.github.io/bantham/)
+<a href="https://digilab-ai.github.io/bantham/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/digiLab-ai/bantham/main/docs/assets/turbofan-threshold-dark.png">
+    <img alt="128 forecast paths of turbine outlet temperature for the next ten minutes against the alarm threshold, with the chance of crossing it and when" src="https://raw.githubusercontent.com/digiLab-ai/bantham/main/docs/assets/turbofan-threshold.png">
+  </picture>
+</a>
 
 *Will it cross the alarm threshold, and when? One window from an N-CMAPSS turbofan engine held out from training, forecast by Bantham-1.2M with its guide. The flight plan opens the throttle 2 min 40 s ahead; 113 of the 128 joint paths cross the threshold, most of them between 2 min 50 s and 3 min 10 s. The engine crossed at 2 min 50 s. The figure is live on the [documentation site](https://digilab-ai.github.io/bantham/), where it reads off how many paths have crossed by any time.*
 
@@ -19,7 +24,10 @@ Bantham forecasts several channels of one asset at once — a pump's flow and pr
 
 It is small on purpose. A model of a few megabytes forecasts a signal on one CPU thread in tens of milliseconds, inside the system the data already lives in, with no GPU and no call to anyone's API. A guide of a few thousand parameters steers each forecast at inference, which is how a model this size finishes ahead of ones several times larger on real engineering data ([results](#results)).
 
-![CRPS relative to Timestral-5M against model size on 48 real engineering test sets; Bantham-1.2M and Bantham-4.7M sit below models many times larger](https://raw.githubusercontent.com/digiLab-ai/bantham/main/docs/assets/accuracy-vs-size.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/digiLab-ai/bantham/main/docs/assets/accuracy-vs-size-dark.png">
+  <img alt="CRPS relative to Timestral-5M against model size on 48 real engineering test sets; Bantham-1.2M and Bantham-4.7M sit below models many times larger" src="https://raw.githubusercontent.com/digiLab-ai/bantham/main/docs/assets/accuracy-vs-size.png">
+</picture>
 
 *Accuracy against size on 48 real engineering test sets: CRPS relative to Timestral-5M, lower is better. Teal points are Bantham; at each size the backbone is on top and the same model with its guide is below.*
 
