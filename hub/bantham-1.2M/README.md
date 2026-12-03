@@ -25,7 +25,8 @@ physical bounds you give it, so the probability of an event and when it is likel
 happen can be read straight from the forecast. It runs on a CPU through ONNX Runtime,
 with no PyTorch.
 
-- **Code and docs:** [github.com/digiLab-ai/bantham](https://github.com/digiLab-ai/bantham)
+- **Documentation:** [digilab-ai.github.io/bantham](https://digilab-ai.github.io/bantham/)
+- **Code:** [github.com/digiLab-ai/bantham](https://github.com/digiLab-ai/bantham)
 - **Install:** `pip install "bantham[hub]"`
 - **Licence:** Apache-2.0, code and weights
 - **Report:** *Bantham: a set of small probabilistic forecasters for engineering time series*
@@ -71,7 +72,7 @@ model = bantham.Forecaster.from_pretrained("digiLab-ai/bantham-1.2M", guided=Fal
 
 Both graphs take the same inputs and can be served from any ONNX Runtime binding; the
 inputs and outputs are a documented contract
-([docs/onnx-contract.md](https://github.com/digiLab-ai/bantham/blob/main/docs/onnx-contract.md)).
+([the ONNX contract](https://digilab-ai.github.io/bantham/onnx-contract/)).
 
 SHA-256:
 
