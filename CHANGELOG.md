@@ -42,8 +42,6 @@ input or output names, dtypes or shapes is a major version.
 - `Forecast.interval(coverage, source="paths")`: the central interval read from the path
   cloud rather than the quantile lane. The two lanes are different distributions; an
   interval that must agree with `prob`, `first_time` or a tilt should come from the paths.
-- `benchmarks/release_check.py`: the release gate for an exported graph (contract, shapes,
-  target order, bounds in both lanes, seeded repeat, gaps, covariates, MaxEnt tilt).
 - The inference-time package: `Forecaster`, the ONNX runtime wrapper, per-window
   scaling and tokenisation matching the model's training, hard constraints
   (bounds and rate limits), the maximum-entropy tilt, proper scores, a Hugging Face

@@ -45,24 +45,17 @@ SHA-256, as exported on 2 December 2026:
 4a98a36cd11b6c1cf49fe70f0bf306b6b36243b2d72f5c8f87e583bcb73f560a  bantham-4.7M.onnx
 ```
 
-## Before publishing a graph
-
-Every graph that goes to the Hub passes the release gate, loaded the way a user
-loads it:
-
-```sh
-python benchmarks/release_check.py /path/to/bantham-1.2M-guided.onnx
-python benchmarks/release_check.py /path/to/bantham-1.2M.onnx
-```
-
 ## Publishing
 
-With the four files of a member and its card in one folder (the card as
-`README.md`, plus `LICENSE` and `NOTICE` from the root of this repository):
+Put the four files of a member, its card (as `README.md`) and `LICENSE` and `NOTICE`
+from the root of this repository in one folder, then, with the Hugging Face CLI
+logged in (`hf auth login`):
 
 ```sh
-huggingface-cli upload digiLab-ai/bantham-1.2M /path/to/bantham-1.2M . --repo-type model
-huggingface-cli upload digiLab-ai/bantham-4.7M /path/to/bantham-4.7M . --repo-type model
+hf upload digiLab-ai/bantham-1.2M /path/to/bantham-1.2M .
+hf upload digiLab-ai/bantham-4.7M /path/to/bantham-4.7M .
+hf repos tag create digiLab-ai/bantham-1.2M v0
+hf repos tag create digiLab-ai/bantham-4.7M v0
 ```
 
-Tag the Hub commit with the release (`v0`) so that `revision="v0"` pins it.
+The tag lets `revision="v0"` pin the release.
