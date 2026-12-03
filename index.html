@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="digiLab's small zero-shot time-series foundation model for engineering and physical systems">
+        <meta name="description" content="digiLab's small probabilistic forecasters for engineering and physical time series">
       
       
       
@@ -20,12 +20,12 @@
         
       
       
-      <link rel="icon" href="assets/images/favicon.png">
+      <link rel="icon" href="assets/favicon.svg">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
     
     
       
-        <title>Bantham</title>
+        <title>Bantham - Bantham</title>
       
     
     
@@ -43,13 +43,11 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
-        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
-      
     
+    
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+    
+      <link rel="stylesheet" href="stylesheets/bantham.css">
     
     <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -67,7 +65,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="indigo">
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -76,7 +74,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#bantham" class="md-skip">
+        <a href="#small-probabilistic-forecasters-for-engineering-time-series" class="md-skip">
           Skip to content
         </a>
       
@@ -88,14 +86,12 @@
     
       
 
-  
-
-<header class="md-header md-header--shadow" data-md-component="header">
+<header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="." title="Bantham" class="md-header__button md-logo" aria-label="Bantham" data-md-component="logo">
       
   
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38.68 33.64"><path d="M22.8782 33.1567L38.4727 17.3001C38.7434 17.0248 38.7434 16.5784 38.4727 16.3013L36.1837 13.9738C35.913 13.6985 35.4739 13.6985 35.2014 13.9738L20.0737 29.3558C19.6676 29.7687 19.0082 29.7687 18.6003 29.3558L13.5312 24.2014C13.1251 23.7885 13.1251 23.1179 13.5312 22.7033L18.6003 17.5489C19.0064 17.136 19.6659 17.136 20.0737 17.5489L22.1181 19.6276C22.3888 19.9028 22.8278 19.9028 23.1003 19.6276L25.3893 17.3001C25.6601 17.0248 25.6601 16.5784 25.3893 16.3013L20.0755 10.8981C19.6694 10.4852 19.0099 10.4852 18.6021 10.8981L6.74565 22.9538C6.47492 23.2291 6.47492 23.6755 6.74565 23.9526L15.7976 33.1567C15.9937 33.3561 16.2575 33.4673 16.5335 33.4673H22.1406C22.4166 33.4673 22.6821 33.3562 22.8764 33.1567H22.8782Z"/><path d="M29.6411 12.9768L31.9301 10.6493C32.2008 10.374 32.2008 9.92758 31.9301 9.65054L22.9128 0.483481C22.7167 0.284082 22.4529 0.172913 22.177 0.172913H16.4987C16.2228 0.172913 15.9572 0.284082 15.7629 0.483542L0.203045 16.3031C-0.0676816 16.5783 -0.0676816 17.0248 0.203045 17.3018L2.49207 19.6293C2.7628 19.9046 3.20186 19.9046 3.47432 19.6293L18.6003 4.24736C19.0064 3.83444 19.6659 3.83444 20.0737 4.24736L28.6588 12.9768C28.9296 13.2521 29.3686 13.2521 29.6411 12.9768Z"/></svg>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -112,7 +108,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Home
+              Bantham
             
           </span>
         </div>
@@ -125,20 +121,20 @@
     
     
     
-    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
     
       <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
       </label>
     
   
     
     
     
-    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
     
       <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
       </label>
     
   
@@ -197,7 +193,7 @@
         <a href="https://github.com/digiLab-ai/bantham" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
   </div>
   <div class="md-source__repository">
     digiLab-ai/bantham
@@ -214,6 +210,152 @@
       
         
           
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="quickstart/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Quickstart
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="models/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Models
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="inputs/" class="md-tabs__link">
+          
+  
+  
+  Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="benchmarks/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Benchmarks
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="api/" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="uncertainty-engine/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Uncertainty Engine
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
         
       
       <main class="md-main" data-md-component="main">
@@ -221,19 +363,23 @@
           
             
               
-              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
                     
 
 
+  
 
-<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
     <a href="." title="Bantham" class="md-nav__button md-logo" aria-label="Bantham" data-md-component="logo">
       
   
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38.68 33.64"><path d="M22.8782 33.1567L38.4727 17.3001C38.7434 17.0248 38.7434 16.5784 38.4727 16.3013L36.1837 13.9738C35.913 13.6985 35.4739 13.6985 35.2014 13.9738L20.0737 29.3558C19.6676 29.7687 19.0082 29.7687 18.6003 29.3558L13.5312 24.2014C13.1251 23.7885 13.1251 23.1179 13.5312 22.7033L18.6003 17.5489C19.0064 17.136 19.6659 17.136 20.0737 17.5489L22.1181 19.6276C22.3888 19.9028 22.8278 19.9028 23.1003 19.6276L25.3893 17.3001C25.6601 17.0248 25.6601 16.5784 25.3893 16.3013L20.0755 10.8981C19.6694 10.4852 19.0099 10.4852 18.6021 10.8981L6.74565 22.9538C6.47492 23.2291 6.47492 23.6755 6.74565 23.9526L15.7976 33.1567C15.9937 33.3561 16.2575 33.4673 16.5335 33.4673H22.1406C22.4166 33.4673 22.6821 33.3562 22.8764 33.1567H22.8782Z"/><path d="M29.6411 12.9768L31.9301 10.6493C32.2008 10.374 32.2008 9.92758 31.9301 9.65054L22.9128 0.483481C22.7167 0.284082 22.4529 0.172913 22.177 0.172913H16.4987C16.2228 0.172913 15.9572 0.284082 15.7629 0.483542L0.203045 16.3031C-0.0676816 16.5783 -0.0676816 17.0248 0.203045 17.3018L2.49207 19.6293C2.7628 19.9046 3.20186 19.9046 3.47432 19.6293L18.6003 4.24736C19.0064 3.83444 19.6659 3.83444 20.0737 4.24736L28.6588 12.9768C28.9296 13.2521 29.3686 13.2521 29.6411 12.9768Z"/></svg>
 
     </a>
     Bantham
@@ -243,7 +389,7 @@
       <a href="https://github.com/digiLab-ai/bantham" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
   </div>
   <div class="md-source__repository">
     digiLab-ai/bantham
@@ -320,10 +466,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#why-bantham" class="md-nav__link">
+  <a href="#built-for-physical-systems-small-enough-to-run-beside-them" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why Bantham
+        Built for physical systems. Small enough to run beside them.
       
     </span>
   </a>
@@ -331,10 +477,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#where-to-start" class="md-nav__link">
+  <a href="#ask-the-forecast-a-question" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Where to start
+        Ask the forecast a question.
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#accuracy-for-size-48-real-engineering-test-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Accuracy for size. 48 real engineering test sets.
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#engineering-beyond-the-unknown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Engineering beyond the unknown.
       
     </span>
   </a>
@@ -390,7 +558,7 @@
   <span class="md-ellipsis">
     
   
-    The models
+    Models
   
 
     
@@ -414,19 +582,19 @@
     
     
       
-        
+      
         
       
     
     
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--nested">
       
         
         
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
             
   
   
@@ -623,15 +791,8 @@
 
               
             
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
+              
+                
   
   
   
@@ -653,6 +814,14 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -690,15 +859,31 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="onnx-contract/" class="md-nav__link">
+    
+    
+    
+    
+      
+      
         
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
     
   
-    The ONNX contract
+    Reference
   
 
     
@@ -706,40 +891,22 @@
   
   
 
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="uncertainty-engine/" class="md-nav__link">
+            <span class="md-nav__icon md-icon"></span>
+          </label>
         
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
   
-  
-  <span class="md-ellipsis">
-    
-  
-    The Uncertainty Engine
-  
-
-    
-  </span>
-  
+    Reference
   
 
-      </a>
-    </li>
-  
-
-    
-      
-      
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
   
   
   
@@ -764,6 +931,69 @@
     </li>
   
 
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="onnx-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The ONNX contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="uncertainty-engine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Uncertainty Engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
     
   </ul>
 </nav>
@@ -773,7 +1003,9 @@
             
             
               
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" hidden>
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
                     
@@ -792,10 +1024,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#why-bantham" class="md-nav__link">
+  <a href="#built-for-physical-systems-small-enough-to-run-beside-them" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why Bantham
+        Built for physical systems. Small enough to run beside them.
       
     </span>
   </a>
@@ -803,10 +1035,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#where-to-start" class="md-nav__link">
+  <a href="#ask-the-forecast-a-question" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Where to start
+        Ask the forecast a question.
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#accuracy-for-size-48-real-engineering-test-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Accuracy for size. 48 real engineering test sets.
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#engineering-beyond-the-unknown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Engineering beyond the unknown.
       
     </span>
   </a>
@@ -827,80 +1081,222 @@
               <article class="md-content__inner md-typeset">
                 
                   
+  
+
 
 
   
   
 
 
-<h1 id="bantham">Bantham<a class="headerlink" href="#bantham" title="Permanent link">&para;</a></h1>
-<p><strong>digiLab's small probabilistic forecasters for engineering and physical time series.</strong></p>
-<p>Bantham forecasts several channels of one asset at once — a pump's flow and pressure, a transformer's oil and winding temperatures, a river's level and discharge — from their recent history and the covariates known ahead (a setpoint, a schedule, a weather forecast). It returns quantiles and joint sample paths in the series' own units, inside the physical limits you give it, from models of 1.2M and 4.7M parameters served through ONNX Runtime on a CPU.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bantham</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">bantham.events</span><span class="w"> </span><span class="kn">import</span> <span class="n">above</span>
-
-<span class="n">model</span> <span class="o">=</span> <span class="n">bantham</span><span class="o">.</span><span class="n">Forecaster</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">&quot;digiLab-ai/bantham-1.2M&quot;</span><span class="p">)</span>
-<span class="n">fc</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">forecast</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">prediction_length</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span> <span class="n">known_covariates</span><span class="o">=</span><span class="n">schedule</span><span class="p">,</span> <span class="n">floor</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
-
-<span class="n">fc</span><span class="o">.</span><span class="n">median</span>                                      <span class="c1"># (B, V, H) the central forecast</span>
-<span class="n">fc</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.05</span><span class="p">),</span> <span class="n">fc</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.95</span><span class="p">)</span>           <span class="c1"># a 90% band</span>
-<span class="n">fc</span><span class="o">.</span><span class="n">paths</span>                                       <span class="c1"># (B, S, V, H) joint sample paths, all &gt;= 0</span>
-<span class="n">fc</span><span class="o">.</span><span class="n">prob</span><span class="p">(</span><span class="n">above</span><span class="p">(</span><span class="s2">&quot;temp&quot;</span><span class="p">,</span> <span class="mi">80</span><span class="p">)</span><span class="o">.</span><span class="n">for_at_least</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span>     <span class="c1"># P(six consecutive steps above 80)</span>
+<div class="bn-home">
+<section class="bn-hero">
+<p class="bn-chip"><span>+</span>Bantham · v0 · Apache-2.0</p>
+<h1 id="small-probabilistic-forecasters-for-engineering-time-series">Small probabilistic forecasters<br> for engineering time series.<a class="headerlink" href="#small-probabilistic-forecasters-for-engineering-time-series" title="Permanent link">&para;</a></h1>
+<p class="bn-lead">Bantham reads a window of sensor history and the inputs you have planned, and returns joint sample paths that respect physical limits. The probability of an event, and when it is likely, is read straight from the forecast.</p>
+<div class="bn-actions">
+<p><a class="md-button md-button--primary" href="quickstart/">Get started</a>
+<a class="md-button bn-dark" href="models/">The models</a>
+<a class="md-button bn-out" href="https://github.com/digiLab-ai/bantham">GitHub</a></p>
+</div>
+<div class="bn-install"><span>$</span><code>pip install "bantham[hub]"</code></div>
+<div class="bn-stage">
+<div class="bn-q">
+<div class="bn-q__head">
+<p class="bn-chip">The question</p>
+<p class="bn-q__question">Will turbine temperature cross its 1,887&nbsp;&deg;R alarm in the next ten minutes, and when?</p>
+<p class="bn-label">N-CMAPSS turbofan &middot; an engine held out from training &middot; Bantham-1.2M with its guide &middot; 128 paths</p>
+</div>
+<div class="bn-plot">
+<p class="bn-label bn-plot__unit">Turbine outlet temperature, &deg;R</p>
+<div class="bn-plot__area" data-plot="{&quot;t0&quot;:-660.0,&quot;t1&quot;:640.0,&quot;step&quot;:10.0,&quot;n&quot;:128,&quot;by&quot;:[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2578,0.6484,0.6797,0.6797,0.6875,0.7031,0.7109,0.8125,0.8125,0.8359,0.8438,0.8438,0.8438,0.8438,0.8438,0.8516,0.8516,0.8516,0.8594,0.8594,0.8594,0.8594,0.8594,0.875,0.875,0.875,0.875,0.875,0.875,0.8828,0.8828,0.8828,0.8828,0.8828,0.8828,0.8828,0.8828,0.8828,0.8828,0.8828,0.8828,0.8828,0.8828,0.8828,0.8828,0.8828,0.8828],&quot;ctx&quot;:[1483,1484,1484,1484,1495,1555,1614,1653,1665,1666,1662,1662,1660,1662,1662,1651,1538,1477,1474,1474,1481,1518,1537,1534,1508,1473,1436,1421,1421,1420,1422,1421,1422,1421,1422,1422,1423,1423,1425,1424,1425,1426,1426,1427,1428,1428,1429,1430,1432,1432,1433,1434,1434,1435,1436,1436,1437,1438,1438,1439,1439,1441,1441,1440,1441,1442],&quot;truth&quot;:[1443,1442,1443,1444,1445,1446,1448,1449,1449,1450,1452,1452,1453,1454,1455,1456,1853,1895,1895,1894,1894,1893,1893,1893,1893,1893,1893,1893,1892,1893,1892,1893,1891,1890,1890,1890,1889,1888,1888,1886,1885,1884,1883,1882,1881,1880,1879,1878,1876,1874,1873,1871,1848,1820,1777,1768,1803,1836,1863,1867,1866,1864,1864,1862]}">
+<svg viewBox="0 0 1300 680" preserveAspectRatio="none" role="img" aria-label="128 forecast paths of turbine outlet temperature for the next 10 min 40 s, after 11 min of history. 113 of the 128 paths cross the 1,887 degree Rankine alarm threshold, most of them about 3 min after the forecast origin; the observed temperature crossed 2 min 50 s after it."><rect class="bn-zone" x="0" y="0" width="1300" height="123"/><line class="bn-g" x1="0" x2="1300" y1="610" y2="610"/><line class="bn-g" x1="0" x2="1300" y1="410" y2="410"/><line class="bn-g" x1="0" x2="1300" y1="210" y2="210"/><line class="bn-g" x1="0" x2="1300" y1="10" y2="10"/><line class="bn-now" x1="660" x2="660" y1="0" y2="680"/><path class="bn-lo" d="M655 568 665 561 675 560 685 559 695 558 705 557 715 556 725 556 735 554 745 548 755 547 765 546 775 544 785 544 795 545 805 547 815 545 825 228 832.9 123"/><path class="bn-lo" d="M655 568 665 564 675 562 685 560 695 559 705 557 715 555 725 552 735 550 745 553 755 552 765 549 775 547 785 545 795 543 805 541 815 539 825 242 834 123"/><path class="bn-lo" d="M655 568 665 565 675 565 685 564 695 564 705 563 715 561 725 559 735 557 745 557 755 557 765 556 775 556 785 555 795 553 805 552 815 550 825 279 835 146 844.1 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 563 695 563 705 562 715 561 725 560 735 558 745 560 755 559 765 559 775 558 785 557 795 557 805 555 815 553 825 266 835 137 845 136 855 133 865 133 875 146 885 124 893.9 123"/><path class="bn-lo" d="M655 568 665 565 675 565 685 565 695 563 705 561 715 560 725 557 735 555 745 488 755 486 765 482 775 482 785 480 795 476 805 474 815 473 825 243 834.2 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 564 695 563 705 562 715 560 725 559 735 557 745 557 755 557 765 555 775 555 785 554 795 552 805 551 815 549 825 295 835 165 845 142 855 142 865 144 875 153 885 150 895 149 905 158 915 159 925 163 935 142 945 146 955 171 965 165 975 164 985 156 995 158 1005 165 1015 146 1025 151 1035 176 1045 173 1055 171 1065 152 1075 154 1085 158 1095 144 1105 150 1115 170 1125 169 1135 168 1145 151 1155 153 1165 160 1175 151 1185 176 1195 224 1205 264 1215 283 1225 240 1235 205 1245 177 1255 148 1265 150 1275 170 1285 172 1295 172"/><path class="bn-lo" d="M655 568 665 565 675 564 685 563 695 563 705 562 715 560 725 558 735 556 745 557 755 556 765 555 775 556 785 555 795 552 805 551 815 549 825 269 835 138 841.1 123"/><path class="bn-lo" d="M655 568 665 563 675 562 685 561 695 560 705 557 715 555 725 548 735 546 745 549 755 548 765 547 775 547 785 544 795 538 805 527 815 524 825 253 835 123 842.1 123"/><path class="bn-lo" d="M655 568 665 562 675 561 685 561 695 563 705 562 715 558 725 557 735 556 745 551 755 550 765 550 775 556 785 556 795 549 805 550 815 549 825 247 834.5 123"/><path class="bn-lo" d="M655 568 665 563 675 562 685 566 695 561 705 560 715 563 725 556 735 554 745 558 755 558 765 575 775 558 785 556 795 573 805 550 815 548 825 234 833.7 123"/><path class="bn-lo" d="M655 568 665 567 675 566 685 566 695 565 705 564 715 564 725 563 735 561 745 562 755 562 765 561 775 561 785 560 795 558 805 557 815 555 825 273 835 143 845 123 855 145 865 145 875 132 885 131 895 130 905 124 915 123 915.1 123"/><path class="bn-lo" d="M655 568 665 561 675 560 685 570 695 554 705 553 715 566 725 551 735 549 745 548 755 548 765 566 775 538 785 537 795 562 805 536 815 534 825 249 834.9 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 566 695 564 705 563 715 565 725 566 735 565 745 554 755 555 765 576 775 554 785 554 795 582 805 576 815 576 825 235 833.7 123"/><path class="bn-lo" d="M655 568 665 559 675 552 685 525 695 513 705 514 715 531 725 594 735 599 745 567 755 559 765 524 775 501 785 503 795 533 805 609 815 615 825 297 835 160 841.9 123"/><path class="bn-lo" d="M655 568 665 549 675 551 685 601 695 513 705 508 715 589 725 508 735 503 745 542 755 545 765 603 775 504 785 500 795 593 805 501 815 496 825 260 835 133 845 179 851.3 123"/><path class="bn-lo" d="M655 568 665 566 675 565 685 563 695 562 705 560 715 558 725 556 735 554 745 547 755 546 765 544 775 543 785 542 795 539 805 538 815 535 825 278 835 148 845 131 855 146 865 149 875 147 885 146 895 146 905 141 915 141 925 142 935 146 945 149 955 150 965 152 975 150 985 144 995 146 1005 150 1015 155 1025 159 1035 162 1045 164 1055 163 1065 153 1075 155 1085 161 1095 165 1105 171 1115 175 1125 176 1135 175 1145 159 1155 163 1165 171 1175 178 1185 201 1195 234 1205 273 1215 291 1225 246 1235 213 1245 187 1255 177 1265 178 1275 183 1285 185 1295 185"/><path class="bn-lo" d="M655 568 665 562 675 561 685 560 695 559 705 557 715 556 725 554 735 552 745 568 755 567 765 565 775 564 785 563 795 562 805 562 815 561 825 364 835 233 845 190 855 227 865 232 875 214 885 258 895 260 905 193 915 190 925 157 935 195 945 201 955 176 965 237 975 239 985 180 995 178 1005 149 1015 187 1025 194 1035 169 1045 229 1055 231 1065 195 1075 193 1085 168 1095 206 1105 214 1115 191 1125 247 1135 249 1145 184 1155 183 1165 161 1175 201 1185 228 1195 235 1205 328 1215 350 1225 265 1235 227 1245 168 1255 192 1265 196 1275 174 1285 231 1295 234"/><path class="bn-lo" d="M655 568 665 557 675 555 685 554 695 556 705 555 715 551 725 554 735 552 745 538 755 536 765 533 775 539 785 540 795 534 805 541 815 539 825 215 831.8 123"/><path class="bn-lo" d="M655 568 665 574 675 576 685 602 695 575 705 575 715 605 725 574 735 572 745 567 755 569 765 603 775 568 785 567 795 606 805 566 815 563 825 265 835 137 845 164 855 131 865 131 875 179 885 127 895 124 895.2 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 564 695 563 705 562 715 562 725 560 735 559 745 559 755 559 765 558 775 557 785 556 795 556 805 554 815 553 825 290 835 159 845 134 855 149 865 149 875 144 885 147 895 147 905 136 915 133 922.6 123"/><path class="bn-lo" d="M655 568 665 566 675 565 685 564 695 564 705 562 715 561 725 560 735 558 745 559 755 558 765 557 775 556 785 556 795 554 805 555 815 553 825 259 835 129 838.1 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 564 695 563 705 562 715 561 725 559 735 556 745 557 755 557 765 556 775 555 785 554 795 552 805 549 815 547 825 295 835 168 845 149 855 164 865 165 875 162 885 156 895 155 905 169 915 172 925 173 935 175 945 177 955 178 965 172 975 170 985 183 995 189 1005 193 1015 194 1025 197 1035 201 1045 194 1055 193 1065 201 1075 208 1085 213 1095 215 1105 219 1115 225 1125 218 1135 216 1145 217 1155 225 1165 234 1175 237 1185 260 1195 295 1205 327 1215 344 1225 314 1235 287 1245 261 1255 247 1265 247 1275 255 1285 249 1295 248"/><path class="bn-lo" d="M655 568 665 566 675 565 685 564 695 563 705 561 715 560 725 558 735 555 745 557 755 557 765 553 775 551 785 550 795 548 805 546 815 544 825 295 835 162 843.3 123"/><path class="bn-lo" d="M655 568 665 568 675 567 685 561 695 559 705 557 715 556 725 556 735 554 745 568 755 566 765 550 775 546 785 544 795 544 805 545 815 543 825 325 835 190 845 125 847.6 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 564 695 564 705 563 715 562 725 561 735 559 745 558 755 557 765 557 775 556 785 555 795 554 805 554 815 552 825 300 835 170 845 126 855 137 865 131 870.4 123"/><path class="bn-lo" d="M655 568 665 564 675 560 685 540 695 533 705 531 715 533 725 547 735 547 745 588 755 583 765 548 775 525 785 523 795 541 805 572 815 574 825 359 835 225 845 173 855 142 865 142 875 183 885 220 895 225 905 228 915 225 925 193 935 143 945 144 955 197 965 234 975 238 985 217 995 215 1005 188 1015 139 1025 140 1035 193 1045 229 1055 234 1065 213 1075 211 1085 185 1095 142 1105 145 1115 192 1125 226 1135 230 1145 207 1155 206 1165 184 1175 145 1185 166 1195 241 1205 313 1215 337 1225 294 1235 256 1245 199 1255 142 1265 141 1275 190 1285 225 1295 229"/><path class="bn-lo" d="M655 568 665 570 675 570 685 572 695 569 705 568 715 570 725 563 735 561 745 573 755 574 765 577 775 571 785 569 795 573 805 559 815 556 825 280 835 151 845 140 855 143 865 142 875 145 884.5 123"/><path class="bn-lo" d="M655 568 665 564 675 563 685 562 695 562 705 562 715 561 725 564 735 563 745 557 755 556 765 555 775 554 785 554 795 555 805 560 815 560 825 275 835 141 843.2 123"/><path class="bn-lo" d="M655 568 665 565 675 565 685 564 695 564 705 562 715 560 725 558 735 556 745 558 755 557 765 556 775 555 785 554 795 552 805 551 815 549 825 312 835 177 843.5 123"/><path class="bn-lo" d="M655 568 665 567 675 565 685 567 695 547 705 545 715 562 725 551 735 550 745 562 755 561 765 570 775 524 785 522 795 564 805 541 815 540 825 276 835 145 845 141 849.5 123"/><path class="bn-lo" d="M655 568 665 564 675 563 685 566 695 562 705 561 715 564 725 558 735 556 745 555 755 554 765 562 775 552 785 551 795 561 805 548 815 547 825 241 834.2 123"/><path class="bn-lo" d="M655 568 665 567 675 566 685 566 695 565 705 564 715 564 725 563 735 561 745 562 755 561 765 560 775 560 785 559 795 558 805 557 815 555 825 275 835 143 842.9 123"/><path class="bn-lo" d="M655 568 665 541 675 540 685 539 695 536 705 534 715 532 725 529 735 526 745 538 755 536 765 536 775 533 785 531 795 530 805 528 815 525 825 266 835 135 841.4 123"/><path class="bn-lo" d="M655 568 665 566 675 565 685 564 695 564 705 563 715 562 725 561 735 559 745 560 755 559 765 558 775 558 785 557 795 556 805 555 815 553 825 260 835 129 839 123"/><path class="bn-lo" d="M655 568 665 563 675 562 685 562 695 560 705 559 715 558 725 557 735 555 745 555 755 555 765 553 775 552 785 551 795 550 805 550 815 548 825 266 835 135 839.6 123"/><path class="bn-lo" d="M655 568 665 566 675 565 685 560 695 559 705 557 715 555 725 554 735 552 745 559 755 557 765 549 775 548 785 546 795 544 805 543 815 542 825 283 835 147 839.4 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 564 695 563 705 562 715 562 725 560 735 559 745 558 755 557 765 557 775 556 785 555 795 556 805 554 815 552 825 278 835 149 845 136 855 149 865 150 875 150 885 148 895 148 902.6 123"/><path class="bn-lo" d="M655 568 665 571 675 571 685 569 695 570 705 570 715 568 725 575 735 574 745 555 755 553 765 551 775 552 785 553 795 553 805 567 815 567 825 306 835 174 845 151 855 166 865 172 875 181 885 223 895 225 905 165 915 163 925 155 935 158 945 165 955 177 965 225 975 226 985 150 995 149 1005 143 1015 147 1025 153 1035 165 1045 212 1055 214 1065 151 1075 149 1085 145 1095 149 1105 157 1115 168 1125 211 1135 212 1145 144 1155 143 1165 141 1175 148 1185 173 1195 212 1205 291 1215 313 1225 222 1235 185 1245 147 1255 137 1265 140 1275 151 1285 193 1295 196"/><path class="bn-lo" d="M655 568 665 568 675 567 685 567 695 567 705 566 715 564 725 563 735 561 745 558 755 557 765 557 775 557 785 557 795 554 805 553 815 551 825 300 835 170 845 142 855 153 865 152 875 151 885 155 895 155 905 170 915 170 925 154 935 150 945 149 955 152 965 160 975 160 985 166 995 167 1005 152 1015 148 1025 147 1035 151 1045 160 1055 160 1065 167 1075 168 1085 155 1095 152 1105 152 1115 156 1125 162 1135 163 1145 164 1155 167 1165 157 1175 156 1185 174 1195 207 1205 251 1215 271 1225 251 1235 216 1245 171 1255 153 1265 149 1275 154 1285 162 1295 163"/><path class="bn-lo" d="M655 568 665 566 675 565 685 566 695 564 705 562 715 561 725 559 735 557 745 532 755 530 765 528 775 526 785 523 795 522 805 519 815 517 825 268 835 136 840.4 123"/><path class="bn-lo" d="M655 568 665 565 675 563 685 564 695 565 705 564 715 561 725 559 735 557 745 556 755 555 765 557 775 560 785 559 795 554 805 550 815 548 825 247 834.8 123"/><path class="bn-lo" d="M655 568 665 558 675 557 685 556 695 555 705 554 715 552 725 550 735 548 745 551 755 551 765 550 775 549 785 548 795 546 805 544 815 542 825 403 835 282 845 265 855 282 865 285 875 283 885 286 895 285 905 300 915 311 925 312 935 321 945 326 955 325 965 335 975 334 985 252 995 261 1005 263 1015 274 1025 280 1035 279 1045 290 1055 289 1065 211 1075 217 1085 219 1095 230 1105 237 1115 234 1125 245 1135 245 1145 181 1155 185 1165 188 1175 204 1185 230 1195 254 1205 304 1215 324 1225 272 1235 240 1245 208 1255 207 1265 209 1275 205 1285 219 1295 219"/><path class="bn-lo" d="M655 568 665 568 675 568 685 568 695 566 705 565 715 565 725 563 735 562 745 562 755 562 765 562 775 560 785 559 795 559 805 558 815 557 825 274 835 143 842.9 123"/><path class="bn-lo" d="M655 568 665 562 675 562 685 584 695 559 705 558 715 583 725 555 735 553 745 547 755 549 765 602 775 542 785 538 795 594 805 530 815 527 825 230 833.4 123"/><path class="bn-lo" d="M655 568 665 568 675 567 685 566 695 566 705 565 715 563 725 561 735 559 745 551 755 551 765 548 775 548 785 546 795 544 805 542 815 540 825 271 835 142 844.7 123"/><path class="bn-lo" d="M655 568 665 564 675 564 685 564 695 563 705 562 715 562 725 560 735 558 745 559 755 559 765 558 775 557 785 556 795 556 805 554 815 553 825 278 835 149 845 132 855 146 865 146 875 143 885 142 895 142 904.8 123"/><path class="bn-lo" d="M655 568 665 563 675 563 685 562 695 561 705 560 715 557 725 557 735 556 745 568 755 569 765 559 775 561 785 556 795 541 805 540 815 540 825 337 835 212 845 178 855 197 865 189 875 161 885 149 895 152 905 220 915 227 925 213 935 221 945 214 955 190 965 175 975 176 985 224 995 234 1005 223 1015 231 1025 225 1035 204 1045 188 1055 190 1065 224 1075 233 1085 224 1095 230 1105 226 1115 206 1125 192 1135 194 1145 219 1155 228 1165 221 1175 231 1185 245 1195 256 1205 281 1215 301 1225 313 1235 287 1245 246 1255 238 1265 229 1275 213 1285 199 1295 201"/><path class="bn-lo" d="M655 568 665 563 675 562 685 562 695 561 705 560 715 559 725 557 735 555 745 560 755 558 765 556 775 555 785 553 795 551 805 550 815 548 825 264 835 132 839 123"/><path class="bn-lo" d="M655 568 665 618 675 609 685 540 695 506 705 501 715 525 725 560 735 562 745 634 755 626 765 556 775 516 785 512 795 543 805 581 815 583 825 363 835 226 845 139 850.3 123"/><path class="bn-lo" d="M655 568 665 565 675 565 685 564 695 563 705 561 715 560 725 559 735 556 745 557 755 556 765 555 775 554 785 553 795 552 805 551 815 549 825 278 835 147 845 131 855 146 865 147 875 140 885 133 895 131 899.6 123"/><path class="bn-lo" d="M655 568 665 566 675 565 685 564 695 565 705 564 715 562 725 561 735 559 745 559 755 558 765 557 775 557 785 556 795 554 805 554 815 552 825 253 834.7 123"/><path class="bn-lo" d="M655 568 665 568 675 567 685 566 695 565 705 563 715 562 725 559 735 557 745 559 755 559 765 558 775 556 785 555 795 554 805 552 815 550 825 275 835 144 844.4 123"/><path class="bn-lo" d="M655 568 665 566 675 565 685 564 695 563 705 562 715 561 725 558 735 556 745 557 755 556 765 555 775 554 785 553 795 552 805 550 815 549 825 280 835 147 843.2 123"/><path class="bn-lo" d="M655 568 665 564 675 563 685 563 695 563 705 562 715 559 725 558 735 556 745 556 755 556 765 555 775 555 785 554 795 551 805 551 815 549 825 273 835 139 840.6 123"/><path class="bn-lo" d="M655 568 665 570 675 569 685 568 695 567 705 565 715 564 725 564 735 562 745 557 755 556 765 554 775 553 785 552 795 550 805 549 815 547 825 267 835 136 841.8 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 563 695 559 705 557 715 557 725 553 735 551 745 556 755 555 765 552 775 548 785 546 795 546 805 542 815 540 825 250 834.6 123"/><path class="bn-lo" d="M655 568 665 567 675 567 685 566 695 567 705 566 715 565 725 565 735 563 745 567 755 567 765 566 775 567 785 567 795 565 805 566 815 564 825 254 835 124 835.2 123"/><path class="bn-lo" d="M655 568 665 568 675 567 685 566 695 566 705 565 715 565 725 564 735 562 745 561 755 560 765 558 775 558 785 557 795 556 805 555 815 554 825 265 835 134 841.1 123"/><path class="bn-lo" d="M655 568 665 567 675 566 685 565 695 563 705 561 715 560 725 558 735 555 745 561 755 559 765 553 775 550 785 548 795 547 805 544 815 542 825 290 835 158 843.9 123"/><path class="bn-lo" d="M655 568 665 560 675 560 685 563 695 556 705 555 715 562 725 564 735 563 745 539 755 538 765 549 775 531 785 530 795 549 805 551 815 550 825 233 833.4 123"/><path class="bn-lo" d="M655 568 665 568 675 567 685 560 695 558 705 556 715 554 725 552 735 549 745 564 755 562 765 541 775 536 785 533 795 529 805 529 815 526 825 315 835 181 843.8 123"/><path class="bn-lo" d="M655 568 665 529 675 528 685 523 695 522 705 520 715 517 725 523 735 521 745 464 755 461 765 454 775 453 785 450 795 447 805 453 815 451 825 224 832.6 123"/><path class="bn-lo" d="M655 568 665 561 675 560 685 556 695 553 705 552 715 550 725 549 735 547 745 552 755 551 765 544 775 540 785 538 795 537 805 538 815 536 825 270 835 135 837.2 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 561 695 560 705 558 715 558 725 558 735 557 745 557 755 555 765 550 775 548 785 546 795 546 805 548 815 547 825 271 835 137 838.3 123"/><path class="bn-lo" d="M655 568 665 567 675 565 685 565 695 564 705 563 715 562 725 561 735 559 745 560 755 559 765 557 775 556 785 556 795 555 805 554 815 553 825 264 835 133 840.3 123"/><path class="bn-lo" d="M655 568 665 556 675 554 685 552 695 553 705 553 715 550 725 554 735 552 745 531 755 526 765 516 775 528 785 532 795 525 805 555 815 554 825 257 834.7 123"/><path class="bn-lo" d="M655 568 665 578 675 578 685 572 695 573 705 572 715 566 725 564 735 560 745 563 755 562 765 549 775 552 785 549 795 539 805 537 815 533 825 273 835 142 840 123"/><path class="bn-lo" d="M655 568 665 555 675 555 685 555 695 559 705 558 715 550 725 548 735 546 745 541 755 540 765 540 775 550 785 550 795 537 805 535 815 533 825 263 835 135 845 123 855 185 865 190 875 143 885 147 895 145 905 167 915 173 925 186 935 260 945 271 955 210 965 224 975 220 985 139 995 145 1005 161 1015 236 1025 249 1035 190 1045 205 1055 202 1064.4 123"/><path class="bn-lo" d="M655 568 665 563 675 562 685 562 695 561 705 560 715 560 725 562 735 561 745 553 755 552 765 552 775 553 785 552 795 552 805 559 815 559 825 271 835 141 845 126 855 145 865 147 875 145 885 166 895 168 905 130 915 130 925 134 935 140 945 143 955 144 965 168 975 170 985 127 995 129 1005 134 1015 141 1025 144 1035 146 1045 169 1055 171 1065 127 1075 128 1085 135 1095 142 1105 147 1115 150 1125 171 1135 173 1145 134 1155 137 1165 144 1175 153 1185 175 1195 206 1205 265 1215 288 1225 219 1235 184 1245 158 1255 150 1265 150 1275 155 1285 176 1295 179"/><path class="bn-lo" d="M655 568 665 563 675 562 685 561 695 561 705 560 715 559 725 559 735 557 745 555 755 555 765 554 775 554 785 554 795 552 805 552 815 550 825 277 835 147 845 128 855 154 865 155 875 143 885 153 895 154 905 129 915 129 925 127 935 141 945 143 955 132 965 144 975 145 985 123 995 125 1005 126 1015 139 1025 141 1035 132 1045 144 1055 144 1064.8 123"/><path class="bn-lo" d="M655 568 665 561 675 560 685 560 695 557 705 556 715 559 725 560 735 559 745 552 755 551 765 551 775 546 785 545 795 550 805 553 815 552 825 259 835 127 839 123"/><path class="bn-lo" d="M655 568 665 568 675 567 685 567 695 566 705 565 715 565 725 562 735 560 745 558 755 557 765 555 775 554 785 552 795 552 805 550 815 548 825 268 835 137 842.6 123"/><path class="bn-lo" d="M655 568 665 566 675 565 685 565 695 564 705 563 715 561 725 560 735 558 745 560 755 559 765 558 775 557 785 556 795 555 805 554 815 553 825 246 834.3 123"/><path class="bn-lo" d="M655 568 665 564 675 564 685 563 695 563 705 562 715 560 725 559 735 557 745 558 755 557 765 556 775 556 785 555 795 553 805 552 815 550 825 256 835 125 835.9 123"/><path class="bn-lo" d="M655 568 665 574 675 574 685 578 695 575 705 575 715 578 725 573 735 571 745 571 755 572 765 577 775 572 785 572 795 576 805 568 815 565 825 260 835 130 839.8 123"/><path class="bn-lo" d="M655 568 665 566 675 565 685 566 695 565 705 564 715 564 725 562 735 561 745 564 755 563 765 564 775 562 785 561 795 562 805 558 815 556 825 261 835 130 840.7 123"/><path class="bn-lo" d="M655 568 665 568 675 567 685 568 695 566 705 565 715 567 725 565 735 563 745 564 755 564 765 565 775 562 785 561 795 564 805 561 815 560 825 253 835 123"/><path class="bn-lo" d="M655 568 665 608 675 608 685 609 695 617 705 620 715 617 725 624 735 622 745 627 755 628 765 621 775 645 785 650 795 637 805 660 815 658 825 365 835 237 845 204 855 256 865 262 875 239 885 278 895 277 905 235 915 236 925 219 935 262 945 270 955 246 965 291 975 290 985 234 995 237 1005 221 1015 266 1025 274 1035 250 1045 295 1055 294 1065 234 1075 237 1085 223 1095 266 1105 276 1115 253 1125 294 1135 293 1145 234 1155 239 1165 227 1175 274 1185 300 1195 304 1205 383 1215 402 1225 322 1235 290 1245 245 1255 274 1265 279 1275 258 1285 299 1295 299"/><path class="bn-lo" d="M655 568 665 566 675 566 685 565 695 564 705 563 715 561 725 561 735 560 745 567 755 567 765 565 775 565 785 564 795 562 805 563 815 562 825 237 833.8 123"/><path class="bn-lo" d="M655 568 665 566 675 565 685 565 695 564 705 563 715 562 725 560 735 558 745 559 755 558 765 558 775 557 785 556 795 555 805 553 815 552 825 250 834.5 123"/><path class="bn-lo" d="M655 568 665 566 675 566 685 566 695 564 705 563 715 562 725 561 735 559 745 561 755 560 765 560 775 559 785 558 795 558 805 556 815 555 825 290 835 160 845 140 855 153 865 153 875 150 885 149 895 148 899.1 123"/><path class="bn-lo" d="M655 568 665 573 675 573 685 573 695 573 705 572 715 573 725 577 735 576 745 564 755 565 765 563 775 563 785 562 795 562 805 566 815 565 825 242 834.1 123"/><path class="bn-lo" d="M655 568 665 565 675 565 685 564 695 563 705 562 715 561 725 560 735 558 745 558 755 557 765 556 775 556 785 555 795 554 805 553 815 552 825 282 835 150 843.6 123"/><path class="bn-lo" d="M655 568 665 564 675 565 685 564 695 563 705 561 715 558 725 556 735 553 745 546 755 545 765 544 775 542 785 540 795 538 805 534 815 532 825 261 835 131 839 123"/><path class="bn-lo" d="M655 568 665 559 675 558 685 559 695 557 705 556 715 558 725 559 735 558 745 539 755 538 765 547 775 539 785 541 795 552 805 556 815 555 825 243 834.2 123"/><path class="bn-lo" d="M655 568 665 564 675 563 685 563 695 562 705 561 715 561 725 559 735 557 745 559 755 558 765 559 775 557 785 556 795 557 805 555 815 554 825 238 833.8 123"/><path class="bn-lo" d="M655 568 665 562 675 560 685 555 695 557 705 557 715 556 725 578 735 579 745 553 755 551 765 540 775 545 785 545 795 544 805 582 815 585 825 271 835 137 839.1 123"/><path class="bn-lo" d="M655 568 665 574 675 575 685 573 695 572 705 571 715 570 725 569 735 567 745 568 755 569 765 567 775 566 785 565 795 564 805 563 815 562 825 285 835 156 845 138 855 158 865 159 875 149 885 150 895 150 903.6 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 563 695 562 705 561 715 560 725 559 735 557 745 557 755 556 765 555 775 555 785 554 795 553 805 552 815 550 825 252 834.9 123"/><path class="bn-lo" d="M655 568 665 569 675 569 685 569 695 568 705 568 715 566 725 565 735 564 745 549 755 547 765 544 775 542 785 540 795 539 805 537 815 535 825 287 835 153 841.7 123"/><path class="bn-lo" d="M655 568 665 567 675 566 685 564 695 563 705 561 715 560 725 559 735 557 745 555 755 554 765 551 775 549 785 548 795 547 805 547 815 545 825 269 835 138 842.8 123"/><path class="bn-lo" d="M655 568 665 554 675 553 685 554 695 565 705 563 715 548 725 544 735 542 745 541 755 542 765 548 775 577 785 577 795 545 805 533 815 530 825 279 835 153 845 151 855 196 865 199 875 169 885 155 895 152 905 161 915 166 925 185 935 217 945 222 955 197 965 184 975 180 985 180 995 188 1005 209 1015 241 1025 247 1035 227 1045 214 1055 211 1065 194 1075 201 1085 223 1095 253 1105 262 1115 245 1125 235 1135 232 1145 205 1155 214 1165 238 1175 272 1185 300 1195 314 1205 344 1215 360 1225 309 1235 283 1245 274 1255 288 1265 292 1275 279 1285 269 1295 267"/><path class="bn-lo" d="M655 568 665 566 675 565 685 564 695 564 705 563 715 563 725 561 735 560 745 560 755 559 765 558 775 558 785 557 795 557 805 556 815 554 825 231 833.2 123"/><path class="bn-lo" d="M655 568 665 563 675 563 685 567 695 561 705 560 715 565 725 555 735 553 745 556 755 556 765 567 775 552 785 550 795 564 805 543 815 541 825 271 835 143 845 158 855 136 865 135 875 167 884.7 123"/><path class="bn-lo" d="M655 568 665 563 675 562 685 561 695 559 705 557 715 556 725 553 735 551 745 553 755 553 765 551 775 549 785 548 795 546 805 544 815 542 825 275 835 141 839.1 123"/><path class="bn-lo" d="M655 568 665 566 675 565 685 564 695 564 705 563 715 561 725 560 735 558 745 560 755 559 765 558 775 558 785 557 795 556 805 555 815 553 825 273 835 142 845 128 855 138 865 138 875 138 885 130 895 129 895.9 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 565 695 563 705 562 715 564 725 559 735 557 745 559 755 558 765 560 775 557 785 556 795 559 805 554 815 552 825 268 835 138 845 133 855 135 865 135 875 144 885 125 895 124 895.4 123"/><path class="bn-lo" d="M655 568 665 560 675 558 685 558 695 555 705 554 715 553 725 551 735 549 745 557 755 556 765 556 775 555 785 555 795 555 805 553 815 550 825 310 835 182 845 168 855 187 865 191 875 186 885 185 895 183 905 182 915 185 925 188 935 202 945 206 955 200 965 200 975 197 985 186 995 192 1005 197 1015 213 1025 218 1035 212 1045 212 1055 209 1065 192 1075 198 1085 203 1095 219 1105 225 1115 220 1125 219 1135 217 1145 195 1155 202 1165 210 1175 228 1185 252 1195 275 1205 313 1215 330 1225 283 1235 253 1245 227 1255 229 1265 230 1275 225 1285 226 1295 225"/><path class="bn-lo" d="M655 568 665 566 675 565 685 565 695 565 705 564 715 564 725 563 735 561 745 561 755 560 765 559 775 559 785 558 795 558 805 557 815 555 825 293 835 161 845 129 855 137 865 136 875 135 885 131 895 129 905 142 915 140 925 124 927.2 123"/><path class="bn-lo" d="M655 568 665 557 675 556 685 557 695 562 705 563 715 556 725 553 735 550 745 536 755 534 765 537 775 556 785 560 795 544 805 541 815 537 825 218 832.3 123"/><path class="bn-lo" d="M655 568 665 561 675 560 685 560 695 558 705 557 715 555 725 554 735 553 745 560 755 560 765 555 775 553 785 550 795 544 805 543 815 542 825 320 835 193 845 162 855 175 865 170 875 156 885 152 895 154 905 206 915 211 925 196 935 197 945 192 955 179 965 172 975 174 985 207 995 215 1005 202 1015 203 1025 199 1035 187 1045 179 1055 181 1065 201 1075 207 1085 196 1095 197 1105 194 1115 182 1125 174 1135 177 1145 198 1155 205 1165 197 1175 201 1185 215 1195 233 1205 263 1215 285 1225 287 1235 258 1245 216 1255 204 1265 197 1275 188 1285 181 1295 183"/><path class="bn-lo" d="M655 568 665 562 675 561 685 560 695 558 705 557 715 556 725 550 735 548 745 518 755 515 765 511 775 510 785 508 795 506 805 501 815 498 825 205 831.2 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 563 695 563 705 562 715 561 725 560 735 558 745 565 755 564 765 567 775 566 785 564 795 562 805 556 815 554 825 252 835 123 836.4 123"/><path class="bn-lo" d="M655 568 665 531 675 532 685 583 695 527 705 527 715 583 725 528 735 525 745 517 755 519 765 591 775 512 785 514 795 596 805 524 815 520 825 257 835 131 845 193 855 124 865 128 875 216 885 142 895 140 900.9 123"/><path class="bn-lo" d="M655 568 665 552 675 552 685 567 695 566 705 565 715 566 725 548 735 546 745 533 755 535 765 569 775 567 785 567 795 572 805 537 815 534 825 251 835 124 845 151 855 161 865 163 875 171 885 133 895 131 897.6 123"/><path class="bn-lo" d="M655 568 665 552 675 553 685 558 695 599 705 599 715 556 725 547 735 544 745 543 755 544 765 555 775 620 785 620 795 554 805 538 815 534 825 271 835 145 845 144 855 231 865 233 875 158 885 136 895 132 905 127 915 131 925 148 935 222 945 224 955 153 965 130 975 126 980 123"/><path class="bn-lo" d="M655 568 665 563 675 562 685 558 695 557 705 555 715 554 725 555 735 553 745 553 755 551 765 544 775 542 785 541 795 540 805 544 815 542 825 259 835 124 835.3 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 563 695 563 705 562 715 561 725 561 735 560 745 560 755 560 765 559 775 559 785 558 795 558 805 560 815 558 825 275 835 147 845 135 855 136 865 136 875 150 885 162 895 162 904.1 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 564 695 563 705 562 715 560 725 558 735 556 745 557 755 556 765 556 775 555 785 554 795 553 805 551 815 549 825 283 835 152 845 132 855 147 865 146 875 139 885 139 895 139 903.1 123"/><path class="bn-lo" d="M655 568 665 570 675 570 685 569 695 569 705 568 715 565 725 564 735 562 745 520 755 518 765 515 775 519 785 516 795 506 805 506 815 505 825 264 835 135 841.1 123"/><path class="bn-lo" d="M655 568 665 577 675 578 685 577 695 579 705 578 715 573 725 571 735 569 745 556 755 556 765 553 775 556 785 554 795 548 805 546 815 543 825 251 834.9 123"/><path class="bn-lo" d="M655 568 665 566 675 565 685 564 695 560 705 558 715 561 725 557 735 555 745 558 755 557 765 557 775 549 785 547 795 553 805 546 815 545 825 288 835 158 845 157 855 126 865 125 875 165 885 130 895 128 905 156 915 157 925 183 935 130 945 129 955 181 965 137 975 134 985 138 995 141 1005 165 1014.2 123"/><path class="bn-lo" d="M655 568 665 557 675 556 685 556 695 560 705 559 715 550 725 547 735 545 745 533 755 532 765 530 775 536 785 534 795 524 805 522 815 520 825 229 833.1 123"/><path class="bn-lo" d="M655 568 665 570 675 570 685 570 695 569 705 568 715 568 725 567 735 565 745 558 755 557 765 554 775 554 785 552 795 549 805 550 815 547 825 276 835 143 840.1 123"/><path class="bn-lo" d="M655 568 665 551 675 551 685 549 695 547 705 544 715 543 725 541 735 539 745 515 755 514 765 511 775 507 785 505 795 503 805 500 815 498 825 264 835 134 841 123"/><path class="bn-lo" d="M655 568 665 568 675 567 685 565 695 565 705 565 715 563 725 566 735 565 745 566 755 565 765 560 775 561 785 560 795 558 805 563 815 562 825 300 835 169 845 135 855 156 865 156 875 145 885 159 895 160 905 151 915 149 925 130 935 139 945 139 955 130 965 145 975 146 985 144 995 144 1005 128 1015 136 1025 136 1035 129 1045 142 1055 143 1065 143 1075 141 1085 129 1095 135 1105 137 1115 132 1125 142 1135 142 1145 143 1155 143 1165 137 1175 143 1185 162 1195 187 1205 233 1215 255 1225 228 1235 191 1245 148 1255 137 1265 134 1275 133 1285 140 1295 141"/><path class="bn-lo" d="M655 568 665 565 675 564 685 563 695 562 705 562 715 561 725 563 735 562 745 560 755 559 765 556 775 556 785 555 795 554 805 557 815 556 825 326 835 191 845 131 855 138 865 137 875 139 885 172 895 174 905 168 915 162 924.1 123"/><path class="bn-lo" d="M655 568 665 551 675 548 685 545 695 540 705 540 715 547 725 572 735 573 745 537 755 533 765 532 775 517 785 520 795 542 805 583 815 585 825 245 834.1 123"/><path class="bn-lo" d="M655 568 665 566 675 565 685 564 695 565 705 564 715 562 725 561 735 560 745 559 755 558 765 557 775 559 785 558 795 555 805 554 815 553 825 246 834.3 123"/><path class="bn-lo" d="M655 568 665 560 675 560 685 562 695 549 705 546 715 551 725 539 735 537 745 577 755 581 765 598 775 542 785 533 795 567 805 515 815 515 825 333 835 211 845 224 855 160 865 150 875 201 885 128 895 129 905 192 915 199 925 230 935 157 945 149 955 203 965 133 975 133 985 175 995 183 1005 214 1015 145 1025 138 1035 191 1045 126 1055 126 1065 159 1075 165 1085 192 1095 131 1105 126 1115 174 1123.7 123"/><path class="bn-lo" d="M655 568 665 561 675 560 685 559 695 559 705 557 715 555 725 552 735 550 745 549 755 548 765 546 775 547 785 545 795 541 805 540 815 538 825 256 835 124 835.4 123"/><path class="bn-lo" d="M655 568 665 568 675 567 685 564 695 562 705 561 715 559 725 558 735 556 745 575 755 574 765 557 775 557 785 554 795 545 805 544 815 542 825 293 835 161 841.1 123"/><path class="bn-lo" d="M655 568 665 569 675 569 685 568 695 568 705 568 715 567 725 573 735 573 745 564 755 565 765 562 775 563 785 562 795 562 805 573 815 572 825 246 834.4 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 564 695 563 705 562 715 561 725 559 735 557 745 558 755 557 765 556 775 555 785 554 795 554 805 552 815 550 825 278 835 148 845 131 855 143 865 142 875 137 885 129 895 129 897.8 123"/><path class="bn-lo" d="M655 568 665 564 675 562 685 560 695 559 705 557 715 555 725 553 735 551 745 554 755 552 765 548 775 548 785 546 795 542 805 541 815 539 825 259 835 124 835.3 123"/><path class="bn-lo" d="M655 568 665 565 675 564 685 564 695 564 705 563 715 560 725 559 735 557 745 560 755 559 765 555 775 555 785 554 795 551 805 550 815 548 825 299 835 166 844.2 123"/><path class="bn-lo" d="M655 568 665 567 675 566 685 565 695 565 705 564 715 563 725 562 735 560 745 560 755 560 765 558 775 558 785 557 795 555 805 555 815 553 825 236 833.5 123"/><path class="bn-lo" d="M655 568 665 569 675 568 685 567 695 567 705 566 715 564 725 562 735 561 745 564 755 563 765 563 775 563 785 562 795 561 805 562 815 560 825 269 835 138 843.3 123"/><path class="bn-hi" d="M832.9 123 835 95 845 90 855 96 865 105 875 124 885 156 895 157 905 97 915 96 925 115 935 107 945 115 955 140 965 171 975 172 985 89 995 90 1005 111 1015 105 1025 114 1035 138 1045 169 1055 171 1065 84 1075 83 1085 106 1095 101 1105 113 1115 139 1125 165 1135 166 1145 89 1155 90 1165 115 1175 113 1185 144 1195 196 1205 261 1215 282 1225 167 1235 132 1245 122 1255 103 1265 111 1275 137 1285 165 1295 167"/><path class="bn-hi" d="M834 123 835 109 845 85 855 114 865 114 875 98 885 116 895 117 905 112 915 110 925 111 935 128 945 129 955 119 965 137 975 138 985 110 995 110 1005 114 1015 132 1025 134 1035 123 1045 142 1055 144 1065 115 1075 114 1085 118 1095 136 1105 140 1115 130 1125 151 1135 152 1145 118 1155 118 1165 123 1175 141 1185 163 1195 186 1205 248 1215 271 1225 201 1235 164 1245 133 1255 131 1265 129 1275 124 1285 142 1295 144"/><path class="bn-hi" d="M844.1 123 845 121 855 135 865 134 875 129 885 131 895 131 905 127 915 121 925 101 935 102 945 103 955 101 965 117 975 117 985 129 995 126 1005 110 1015 111 1025 112 1035 112 1045 127 1055 128 1065 135 1075 132 1085 118 1095 120 1105 122 1115 122 1125 136 1135 137 1145 142 1155 141 1165 133 1175 138 1185 159 1195 188 1205 239 1215 260 1225 232 1235 194 1245 150 1255 137 1265 135 1275 137 1285 150 1295 152"/><path class="bn-hi" d="M893.9 123 895 123 905 119 915 119 925 138 935 122 945 124 955 141 965 118 975 116 985 112 995 114 1005 136 1015 119 1025 121 1035 140 1045 116 1055 115 1065 115 1075 116 1085 138 1095 123 1105 126 1115 144 1125 121 1135 120 1145 120 1155 123 1165 145 1175 134 1185 154 1195 199 1205 217 1215 236 1225 202 1235 168 1245 158 1255 128 1265 126 1275 145 1285 124 1295 124"/><path class="bn-hi" d="M834.2 123 835 112 845 93 855 112 865 112 875 103 885 104 895 104 905 99 915 98 925 96 935 105 945 106 955 98 965 100 975 100 985 99 995 100 1005 101 1015 109 1025 110 1035 104 1045 105 1055 106 1065 102 1075 101 1085 104 1095 112 1105 115 1115 110 1125 110 1135 111 1145 108 1155 109 1165 114 1175 124 1185 143 1195 167 1205 205 1215 226 1225 198 1235 162 1245 134 1255 127 1265 126 1275 124 1285 123 1295 125"/><path class="bn-hi" d="M841.1 123 845 113 855 145 865 147 875 127 885 134 895 133 905 100 915 98 925 91 935 116 945 119 955 98 965 111 975 110 985 94 995 94 1005 90 1015 116 1025 120 1035 102 1045 114 1055 113 1065 94 1075 93 1085 91 1095 114 1105 121 1115 105 1125 115 1135 114 1145 106 1155 108 1165 110 1175 135 1185 160 1195 176 1205 224 1215 242 1225 198 1235 163 1245 130 1255 137 1265 140 1275 129 1285 140 1295 139"/><path class="bn-hi" d="M842.1 123 845 123 855 137 865 136 875 130 885 97 895 95 905 118 915 119 925 142 935 143 945 142 955 143 965 108 975 105 985 117 995 121 1005 147 1015 148 1025 148 1035 150 1045 115 1055 113 1065 127 1075 129 1085 155 1095 154 1105 156 1115 159 1125 128 1135 126 1145 137 1155 141 1165 166 1175 167 1185 186 1195 219 1205 230 1215 249 1225 225 1235 192 1245 183 1255 165 1265 162 1275 170 1285 142 1295 141"/><path class="bn-hi" d="M834.5 123 835 116 845 105 855 135 865 138 875 125 885 135 895 135 905 85 915 82 925 93 935 113 945 118 955 109 965 122 975 121 985 79 995 78 1005 92 1015 113 1025 119 1035 111 1045 125 1055 125 1065 82 1075 81 1085 94 1095 114 1105 122 1115 115 1125 126 1135 125 1145 94 1155 94 1165 109 1175 132 1185 158 1195 182 1205 233 1215 252 1225 182 1235 146 1245 128 1255 132 1265 136 1275 134 1285 146 1295 146"/><path class="bn-hi" d="M833.7 123 835 106 845 141 855 104 865 102 875 147 885 84 895 82 905 75 915 76 925 126 935 82 945 81 955 125 965 68 975 65 985 90 995 93 1005 146 1015 103 1025 103 1035 148 1045 92 1055 90 1065 107 1075 110 1085 161 1095 122 1105 124 1115 165 1125 113 1135 111 1145 126 1155 131 1165 182 1175 148 1185 167 1195 235 1205 224 1215 242 1225 212 1235 180 1245 198 1255 146 1265 144 1275 186 1285 137 1295 136"/><path class="bn-hi" d="M915.1 123 925 120 935 132 945 132 955 119 965 119 975 118 985 121 995 123 1005 122 1015 134 1025 134 1035 123 1045 123 1055 123 1065 124 1075 125 1085 125 1095 136 1105 138 1115 129 1125 129 1135 128 1145 134 1155 136 1165 139 1175 150 1185 169 1195 191 1205 228 1215 248 1225 221 1235 186 1245 155 1255 149 1265 147 1275 142 1285 142 1295 142"/><path class="bn-hi" d="M834.9 123 835 121 845 163 855 94 865 92 875 170 885 95 895 93 905 104 915 107 925 187 935 85 945 84 955 186 965 91 975 88 985 96 995 100 1005 180 1015 85 1025 85 1035 182 1045 93 1055 91 1065 101 1075 104 1085 179 1095 93 1105 94 1115 184 1125 100 1135 98 1145 107 1155 112 1165 188 1175 107 1185 127 1195 243 1205 200 1215 218 1225 184 1235 152 1245 193 1255 96 1265 94 1275 182 1285 103 1295 101"/><path class="bn-hi" d="M833.7 123 835 106 845 149 855 107 865 114 875 183 885 169 895 170 905 87 915 87 925 146 935 95 945 103 955 172 965 160 975 160 985 68 995 69 1005 130 1015 81 1025 88 1035 155 1045 143 1055 144 1065 70 1075 70 1085 129 1095 82 1105 90 1115 153 1125 141 1135 142 1145 75 1155 77 1165 133 1175 93 1185 118 1195 205 1205 235 1215 257 1225 158 1235 123 1245 146 1255 87 1265 89 1275 149 1285 139 1295 142"/><path class="bn-hi" d="M841.9 123 845 107 855 91 865 95 875 133 885 211 895 218 905 163 915 155 925 121 935 90 945 96 955 139 965 217 975 224 985 171 995 166 1005 136 1015 107 1025 113 1035 156 1045 231 1055 238 1065 177 1075 171 1085 145 1095 120 1105 128 1115 169 1125 240 1135 246 1145 184 1155 181 1165 158 1175 138 1185 163 1195 232 1205 341 1215 367 1225 278 1235 238 1245 181 1255 141 1265 145 1275 188 1285 260 1295 267"/><path class="bn-hi" d="M851.3 123 855 91 865 88 875 184 885 88 895 85 905 115 915 118 925 182 935 80 945 78 955 178 965 82 975 78 985 113 995 118 1005 186 1015 83 1025 81 1035 183 1045 86 1055 83 1065 116 1075 120 1085 188 1095 87 1105 87 1115 186 1125 90 1135 87 1145 123 1155 128 1165 199 1175 101 1185 117 1195 245 1205 186 1215 204 1225 211 1235 180 1245 217 1255 102 1265 98 1275 198 1285 103 1295 101"/><path class="bn-hi" d="M831.8 123 835 80 845 54 855 108 865 116 875 86 885 133 895 134 905 91 915 88 925 86 935 136 945 144 955 114 965 172 975 174 985 95 995 95 1005 97 1015 146 1025 156 1035 126 1045 184 1055 186 1065 89 1075 88 1085 92 1095 145 1105 158 1115 127 1125 182 1135 183 1145 97 1155 97 1165 104 1175 159 1185 190 1195 188 1205 280 1215 301 1225 186 1235 150 1245 124 1255 159 1265 168 1275 142 1285 197 1295 198"/><path class="bn-hi" d="M895.2 123 905 68 915 67 925 111 935 64 945 63 955 114 965 61 975 57 985 43 995 44 1005 86 1015 42 1025 42 1035 90 1045 40 1055 38 1065 59 1075 58 1085 101 1095 60 1105 61 1115 107 1125 58 1135 56 1145 68 1155 70 1165 112 1175 75 1185 94 1195 166 1205 157 1215 175 1225 141 1235 106 1245 114 1255 62 1265 60 1275 103 1285 59 1295 58"/><path class="bn-hi" d="M922.6 123 925 120 935 127 945 127 955 120 965 129 975 128 985 129 995 128 1005 119 1015 125 1025 125 1035 121 1045 128 1055 128 1065 129 1075 128 1085 122 1095 127 1105 130 1115 128 1125 133 1135 133 1145 136 1155 137 1165 136 1175 143 1185 164 1195 193 1205 236 1215 256 1225 226 1235 190 1245 148 1255 137 1265 134 1275 134 1285 139 1295 140"/><path class="bn-hi" d="M838.1 123 845 109 855 155 865 155 875 119 885 118 895 117 905 109 915 109 925 107 935 140 945 141 955 109 965 110 975 108 985 112 995 114 1005 116 1015 148 1025 150 1035 120 1045 121 1055 120 1065 117 1075 118 1085 120 1095 148 1105 152 1115 127 1125 129 1135 128 1145 127 1155 129 1165 135 1175 160 1185 182 1195 192 1205 232 1215 252 1225 211 1235 175 1245 145 1255 156 1265 154 1275 131 1285 133 1295 133"/><path class="bn-hi" d="M843.3 123 845 115 855 123 865 121 875 117 885 121 895 121 905 156 915 153 925 132 935 127 945 126 955 128 965 132 975 131 985 152 995 151 1005 134 1015 130 1025 129 1035 132 1045 136 1055 136 1065 146 1075 144 1085 128 1095 124 1105 126 1115 127 1125 131 1135 132 1145 152 1155 152 1165 141 1175 141 1185 160 1195 191 1205 234 1215 254 1225 236 1235 199 1245 153 1255 135 1265 132 1275 137 1285 142 1295 143"/><path class="bn-hi" d="M847.6 123 855 116 865 114 875 126 885 133 895 133 905 175 915 170 925 127 935 106 945 103 955 118 965 126 975 125 985 166 995 163 1005 123 1015 105 1025 103 1035 116 1045 122 1055 123 1065 161 1075 158 1085 122 1095 108 1105 107 1115 116 1125 121 1135 121 1145 159 1155 157 1165 127 1175 119 1185 136 1195 170 1205 215 1215 236 1225 242 1235 203 1245 134 1255 109 1265 104 1275 111 1285 116 1295 117"/><path class="bn-hi" d="M870.4 123 875 116 885 112 895 113 905 169 915 170 925 147 935 148 945 144 955 133 965 129 975 129 985 165 995 168 1005 149 1015 149 1025 146 1035 137 1045 133 1055 133 1065 163 1075 166 1085 150 1095 149 1105 147 1115 140 1125 136 1135 137 1145 155 1155 158 1165 145 1175 148 1185 165 1195 190 1205 225 1215 245 1225 252 1235 219 1245 170 1255 153 1265 145 1275 138 1285 135 1295 137"/><path class="bn-hi" d="M884.5 123 885 122 895 119 905 119 915 118 925 124 935 116 945 115 955 119 965 96 975 93 985 113 995 114 1005 120 1015 114 1025 113 1035 117 1045 99 1055 97 1065 113 1075 114 1085 119 1095 116 1105 117 1115 120 1125 106 1135 105 1145 121 1155 124 1165 131 1175 132 1185 150 1195 181 1205 208 1215 228 1225 209 1235 174 1245 147 1255 129 1265 126 1275 131 1285 118 1295 118"/><path class="bn-hi" d="M843.2 123 845 119 855 115 865 115 875 132 885 150 895 152 905 135 915 132 925 129 935 107 945 108 955 134 965 155 975 157 985 149 995 149 1005 149 1015 128 1025 130 1035 157 1045 176 1055 179 1065 153 1075 153 1085 155 1095 140 1105 144 1115 166 1125 181 1135 183 1145 159 1155 161 1165 165 1175 156 1185 178 1195 226 1205 281 1215 303 1225 259 1235 224 1245 193 1255 163 1265 162 1275 184 1285 201 1295 203"/><path class="bn-hi" d="M843.5 123 845 114 855 111 865 109 875 113 885 127 895 128 905 153 915 148 925 109 935 93 945 92 955 102 965 118 975 118 985 145 995 142 1005 107 1015 93 1025 93 1035 102 1045 117 1055 118 1065 149 1075 146 1085 114 1095 101 1105 102 1115 111 1125 125 1135 126 1145 149 1155 146 1165 120 1175 112 1185 131 1195 169 1205 222 1215 244 1225 238 1235 199 1245 134 1255 106 1265 101 1275 111 1285 124 1295 126"/><path class="bn-hi" d="M849.5 123 855 101 865 101 875 150 885 125 895 125 905 129 915 127 925 142 935 88 945 88 955 143 965 118 975 117 985 129 995 130 1005 146 1015 91 1025 92 1035 149 1045 124 1055 124 1065 135 1075 135 1085 152 1095 100 1105 102 1115 155 1125 130 1135 130 1145 143 1155 145 1165 164 1175 114 1185 132 1195 214 1205 226 1215 246 1225 227 1235 192 1245 177 1255 112 1265 109 1275 163 1285 139 1295 139"/><path class="bn-hi" d="M834.2 123 835 112 845 149 855 105 865 104 875 157 885 92 895 89 905 58 915 57 925 103 935 56 945 55 955 103 965 49 975 46 985 60 995 61 1005 106 1015 63 1025 63 1035 109 1045 59 1055 57 1065 79 1075 80 1085 127 1095 85 1105 86 1115 132 1125 82 1135 80 1145 103 1155 107 1165 151 1175 117 1185 136 1195 206 1205 200 1215 218 1225 181 1235 147 1245 158 1255 106 1265 104 1275 146 1285 103 1295 102"/><path class="bn-hi" d="M842.9 123 845 118 855 129 865 128 875 125 885 124 895 123 905 125 915 123 925 116 935 115 945 115 955 114 965 114 975 113 985 128 995 129 1005 124 1015 123 1025 123 1035 124 1045 124 1055 124 1065 138 1075 138 1085 136 1095 136 1105 139 1115 141 1125 142 1135 142 1145 149 1155 151 1165 153 1175 156 1185 176 1195 209 1205 248 1215 268 1225 246 1235 212 1245 175 1255 157 1265 153 1275 156 1285 156 1295 157"/><path class="bn-hi" d="M841.4 123 845 116 855 129 865 129 875 126 885 124 895 124 905 126 915 125 925 121 935 122 945 122 955 122 965 121 975 120 985 130 995 132 1005 130 1015 130 1025 131 1035 132 1045 131 1055 131 1065 140 1075 141 1085 140 1095 142 1105 144 1115 145 1125 144 1135 143 1145 154 1155 157 1165 159 1175 163 1185 182 1195 211 1205 247 1215 267 1225 245 1235 211 1245 180 1255 167 1265 165 1275 168 1285 167 1295 167"/><path class="bn-hi" d="M839 123 845 113 855 123 865 122 875 121 885 113 895 112 905 109 915 109 925 114 935 111 945 111 955 114 965 106 975 105 985 111 995 113 1005 121 1015 118 1025 120 1035 124 1045 117 1055 116 1065 115 1075 115 1085 125 1095 122 1105 125 1115 129 1125 121 1135 121 1145 125 1155 127 1165 138 1175 140 1185 161 1195 194 1205 226 1215 245 1225 212 1235 177 1245 155 1255 138 1265 137 1275 143 1285 137 1295 137"/><path class="bn-hi" d="M839.6 123 845 109 855 149 865 149 875 113 885 110 895 109 905 109 915 108 925 105 935 134 945 136 955 108 965 107 975 105 985 108 995 109 1005 109 1015 138 1025 142 1035 116 1045 116 1055 114 1065 115 1075 116 1085 117 1095 143 1105 148 1115 124 1125 124 1135 123 1145 118 1155 120 1165 124 1175 152 1185 177 1195 188 1205 229 1215 247 1225 207 1235 172 1245 139 1255 147 1265 145 1275 123 1285 124 1295 125"/><path class="bn-hi" d="M839.4 123 845 92 855 115 865 113 875 95 885 116 895 117 905 144 915 139 925 101 935 116 945 115 955 98 965 127 975 128 985 141 995 137 1005 101 1015 116 1025 115 1035 99 1045 127 1055 129 1065 142 1075 138 1085 106 1095 117 1105 118 1115 106 1125 132 1135 134 1145 144 1155 141 1165 115 1175 126 1185 145 1195 165 1205 230 1215 253 1225 232 1235 192 1245 125 1255 118 1265 113 1275 104 1285 129 1295 131"/><path class="bn-hi" d="M902.6 123 905 115 915 115 925 118 935 119 945 120 955 122 965 121 975 120 985 106 995 108 1005 112 1015 113 1025 115 1035 117 1045 116 1055 117 1065 110 1075 111 1085 116 1095 119 1105 122 1115 125 1125 123 1135 123 1145 115 1155 117 1165 123 1175 129 1185 149 1195 179 1205 218 1215 238 1225 185 1235 150 1245 121 1255 110 1265 109 1275 112 1285 113 1295 114"/><path class="bn-hi" d="M840.4 123 845 112 855 127 865 126 875 119 885 118 895 117 905 132 915 130 925 121 935 126 945 125 955 119 965 118 975 117 985 140 995 141 1005 134 1015 139 1025 139 1035 134 1045 133 1055 133 1065 154 1075 154 1085 150 1095 154 1105 155 1115 152 1125 151 1135 151 1145 169 1155 173 1165 171 1175 177 1185 196 1195 223 1205 259 1215 279 1225 268 1235 235 1245 198 1255 187 1265 184 1275 184 1285 183 1295 183"/><path class="bn-hi" d="M834.8 123 835 120 845 146 855 156 865 152 875 142 885 91 895 91 905 79 915 81 925 119 935 118 945 115 955 112 965 65 975 63 985 77 995 81 1005 119 1015 118 1025 117 1035 115 1045 72 1055 71 1065 88 1075 91 1085 128 1095 129 1105 129 1115 124 1125 84 1135 83 1145 108 1155 112 1165 148 1175 154 1185 172 1195 196 1205 197 1215 216 1225 189 1235 157 1245 159 1255 145 1265 141 1275 138 1285 103 1295 103"/><path class="bn-hi" d="M842.9 123 845 118 855 142 865 143 875 130 885 145 895 146 905 107 915 103 925 84 935 110 945 111 955 88 965 119 975 121 985 95 995 92 1005 74 1015 102 1025 103 1035 79 1045 109 1055 111 1065 95 1075 91 1085 77 1095 101 1105 103 1115 82 1125 108 1135 110 1145 101 1155 99 1165 89 1175 113 1185 132 1195 143 1205 206 1215 228 1225 185 1235 146 1245 99 1255 107 1265 104 1275 85 1285 110 1295 112"/><path class="bn-hi" d="M833.4 123 835 103 845 151 855 89 865 85 875 151 885 71 895 70 905 78 915 81 925 146 935 73 945 69 955 137 965 58 975 56 985 84 995 89 1005 156 1015 84 1025 81 1035 150 1045 72 1055 71 1065 93 1075 97 1085 160 1095 95 1105 93 1115 155 1125 84 1135 84 1145 109 1155 115 1165 177 1175 118 1185 134 1195 222 1205 192 1215 212 1225 197 1235 166 1245 195 1255 118 1265 113 1275 174 1285 106 1295 107"/><path class="bn-hi" d="M844.7 123 845 122 855 146 865 146 875 133 885 132 895 132 905 117 915 117 925 115 935 131 945 131 955 116 965 115 975 114 985 114 995 115 1005 116 1015 133 1025 134 1035 119 1045 119 1055 119 1065 121 1075 122 1085 124 1095 138 1105 141 1115 130 1125 129 1135 129 1145 132 1155 134 1165 139 1175 154 1185 175 1195 195 1205 232 1215 252 1225 221 1235 187 1245 158 1255 157 1265 155 1275 145 1285 144 1295 144"/><path class="bn-hi" d="M904.8 123 905 123 915 122 925 122 935 125 945 125 955 124 965 124 975 123 985 119 995 121 1005 123 1015 125 1025 125 1035 125 1045 126 1055 126 1065 123 1075 124 1085 126 1095 129 1105 131 1115 131 1125 132 1135 132 1145 129 1155 131 1165 135 1175 141 1185 160 1195 188 1205 226 1215 247 1225 213 1235 178 1245 149 1255 138 1265 136 1275 137 1285 138 1295 139"/><path class="bn-hi" d="M839 123 845 110 855 121 865 120 875 118 885 123 895 123 905 118 915 115 925 113 935 112 945 112 955 114 965 120 975 120 985 123 995 123 1005 123 1015 123 1025 123 1035 127 1045 133 1055 134 1065 133 1075 133 1085 134 1095 134 1105 137 1115 140 1125 146 1135 147 1145 146 1155 148 1165 151 1175 154 1185 174 1195 206 1205 251 1215 272 1225 239 1235 204 1245 173 1255 158 1265 155 1275 160 1285 166 1295 168"/><path class="bn-hi" d="M850.3 123 855 109 865 106 875 141 885 180 895 184 905 231 915 224 925 156 935 111 945 109 955 150 965 189 975 192 985 237 995 232 1005 168 1015 124 1025 123 1035 165 1045 203 1055 207 1065 241 1075 236 1085 175 1095 136 1105 136 1115 175 1125 211 1135 214 1145 250 1155 247 1165 190 1175 153 1185 171 1195 239 1205 313 1215 336 1225 346 1235 307 1245 216 1255 160 1265 156 1275 199 1285 235 1295 239"/><path class="bn-hi" d="M899.6 123 905 114 915 113 925 118 935 120 945 121 955 120 965 109 975 107 985 110 995 112 1005 119 1015 120 1025 122 1035 122 1045 113 1055 112 1065 114 1075 114 1085 121 1095 123 1105 126 1115 127 1125 118 1135 117 1145 129 1155 131 1165 139 1175 145 1185 166 1195 195 1205 227 1215 246 1225 217 1235 182 1245 157 1255 143 1265 142 1275 144 1285 138 1295 138"/><path class="bn-hi" d="M834.7 123 835 119 845 95 855 109 865 107 875 101 885 100 895 98 905 124 915 122 925 117 935 116 945 115 955 115 965 114 975 113 985 126 995 126 1005 124 1015 123 1025 124 1035 125 1045 125 1055 125 1065 130 1075 130 1085 129 1095 129 1105 131 1115 132 1125 131 1135 131 1145 136 1155 137 1165 140 1175 144 1185 163 1195 193 1205 232 1215 252 1225 221 1235 185 1245 150 1255 133 1265 130 1275 133 1285 132 1295 133"/><path class="bn-hi" d="M844.4 123 845 122 855 137 865 137 875 133 885 133 895 132 905 124 915 122 925 113 935 120 945 121 955 114 965 118 975 118 985 112 995 112 1005 104 1015 112 1025 113 1035 106 1045 111 1055 111 1065 118 1075 117 1085 111 1095 118 1105 121 1115 116 1125 120 1135 120 1145 122 1155 122 1165 120 1175 129 1185 149 1195 175 1205 218 1215 238 1225 204 1235 166 1245 124 1255 117 1265 114 1275 107 1285 113 1295 114"/><path class="bn-hi" d="M843.2 123 845 118 855 149 865 149 875 130 885 147 895 148 905 135 915 134 925 124 935 147 945 148 955 129 965 150 975 151 985 130 995 131 1005 126 1015 145 1025 146 1035 132 1045 148 1055 149 1065 123 1075 122 1085 119 1095 137 1105 141 1115 129 1125 145 1135 146 1145 126 1155 126 1165 127 1175 144 1185 167 1195 189 1205 245 1215 267 1225 216 1235 179 1245 143 1255 142 1265 141 1275 131 1285 145 1295 147"/><path class="bn-hi" d="M840.6 123 845 110 855 122 865 125 875 128 885 143 895 144 905 124 915 120 925 108 935 97 945 102 955 118 965 141 975 141 985 121 995 119 1005 111 1015 100 1025 104 1035 121 1045 142 1055 143 1065 123 1075 121 1085 114 1095 104 1105 110 1115 125 1125 143 1135 145 1145 127 1155 127 1165 124 1175 120 1185 142 1195 183 1205 240 1215 262 1225 213 1235 175 1245 136 1255 111 1265 111 1275 127 1285 145 1295 147"/><path class="bn-hi" d="M841.8 123 845 117 855 132 865 132 875 129 885 132 895 133 905 123 915 121 925 119 935 123 945 125 955 122 965 129 975 129 985 118 995 118 1005 118 1015 124 1025 125 1035 123 1045 131 1055 131 1065 122 1075 121 1085 122 1095 128 1105 131 1115 130 1125 138 1135 139 1145 127 1155 127 1165 131 1175 138 1185 159 1195 187 1205 234 1215 255 1225 206 1235 169 1245 136 1255 127 1265 125 1275 124 1285 132 1295 134"/><path class="bn-hi" d="M834.6 123 835 118 845 103 855 96 865 94 875 107 885 88 895 87 905 114 915 114 925 134 935 111 945 111 955 136 965 114 975 113 985 115 995 117 1005 140 1015 119 1025 120 1035 145 1045 124 1055 124 1065 123 1075 124 1085 146 1095 128 1105 130 1115 152 1125 134 1135 133 1145 130 1155 133 1165 154 1175 142 1185 162 1195 211 1205 236 1215 257 1225 214 1235 180 1245 167 1255 135 1265 132 1275 155 1285 139 1295 139"/><path class="bn-hi" d="M835.2 123 845 101 855 123 865 123 875 112 885 121 895 120 905 101 915 100 925 96 935 108 945 108 955 99 965 110 975 109 985 105 995 106 1005 106 1015 118 1025 119 1035 111 1045 121 1055 121 1065 106 1075 106 1085 108 1095 119 1105 122 1115 116 1125 124 1135 124 1145 120 1155 122 1165 126 1175 139 1185 160 1195 183 1205 230 1215 251 1225 210 1235 175 1245 145 1255 141 1265 140 1275 136 1285 146 1295 147"/><path class="bn-hi" d="M841.1 123 845 116 855 130 865 131 875 129 885 130 895 129 905 118 915 117 925 119 935 120 945 122 955 125 965 127 975 126 985 123 995 125 1005 131 1015 131 1025 135 1035 140 1045 142 1055 141 1065 134 1075 135 1085 143 1095 144 1105 150 1115 156 1125 157 1135 156 1145 146 1155 149 1165 159 1175 163 1185 187 1195 223 1205 263 1215 282 1225 240 1235 206 1245 182 1255 166 1265 166 1275 174 1285 175 1295 176"/><path class="bn-hi" d="M843.9 123 845 119 855 130 865 128 875 121 885 121 895 120 905 171 915 171 925 141 935 142 945 139 955 132 965 134 975 133 985 191 995 194 1005 166 1015 167 1025 165 1035 160 1045 162 1055 161 1065 208 1075 211 1085 187 1095 188 1105 187 1115 185 1125 185 1135 185 1145 225 1155 231 1165 211 1175 214 1185 232 1195 260 1205 298 1215 317 1225 324 1235 294 1245 240 1255 225 1265 221 1275 222 1285 224 1295 223"/><path class="bn-hi" d="M833.4 123 835 102 845 105 855 92 865 92 875 121 885 121 895 123 905 80 915 78 925 100 935 72 945 73 955 108 965 108 975 109 985 76 995 76 1005 99 1015 73 1025 74 1035 107 1045 107 1055 109 1065 86 1075 85 1085 107 1095 84 1105 86 1115 116 1125 116 1135 118 1145 96 1155 97 1165 120 1175 101 1185 120 1195 176 1205 215 1215 237 1225 180 1235 144 1245 134 1255 98 1265 96 1275 126 1285 128 1295 130"/><path class="bn-hi" d="M843.8 123 845 115 855 131 865 128 875 116 885 132 895 132 905 175 915 171 925 132 935 136 945 134 955 125 965 142 975 141 985 171 995 169 1005 133 1015 137 1025 136 1035 128 1045 144 1055 144 1065 166 1075 163 1085 128 1095 132 1105 132 1115 124 1125 137 1135 138 1145 168 1155 167 1165 136 1175 143 1185 161 1195 182 1205 235 1215 256 1225 252 1235 214 1245 148 1255 137 1265 133 1275 128 1285 144 1295 144"/><path class="bn-hi" d="M832.6 123 835 92 845 69 855 84 865 83 875 79 885 85 895 86 905 92 915 90 925 85 935 88 945 87 955 86 965 94 975 94 985 108 995 109 1005 108 1015 110 1025 110 1035 110 1045 118 1055 119 1065 123 1075 123 1085 124 1095 127 1105 129 1115 129 1125 135 1135 136 1145 136 1155 138 1165 141 1175 147 1185 165 1195 193 1205 237 1215 258 1225 225 1235 190 1245 160 1255 149 1265 147 1275 148 1285 155 1295 157"/><path class="bn-hi" d="M837.2 123 845 80 855 86 865 85 875 86 885 120 895 123 905 110 915 101 925 58 935 60 945 61 955 63 965 126 975 131 985 114 995 107 1005 72 1015 75 1025 77 1035 81 1045 143 1055 147 1065 143 1075 138 1085 109 1095 111 1105 116 1115 122 1125 176 1135 179 1145 150 1155 147 1165 125 1175 130 1185 155 1195 192 1205 285 1215 308 1225 241 1235 201 1245 141 1255 128 1265 128 1275 136 1285 190 1295 195"/><path class="bn-hi" d="M838.3 123 845 95 855 103 865 103 875 106 885 136 895 139 905 142 915 139 925 122 935 118 945 119 955 127 965 158 975 161 985 144 995 143 1005 130 1015 127 1025 128 1035 136 1045 165 1055 168 1065 141 1075 140 1085 130 1095 126 1105 128 1115 136 1125 159 1135 161 1145 154 1155 154 1165 148 1175 148 1185 167 1195 203 1205 265 1215 289 1225 249 1235 212 1245 172 1255 154 1265 152 1275 161 1285 183 1295 186"/><path class="bn-hi" d="M840.3 123 845 114 855 128 865 128 875 124 885 125 895 124 905 126 915 125 925 124 935 126 945 127 955 126 965 126 975 125 985 123 995 125 1005 127 1015 128 1025 130 1035 131 1045 131 1055 130 1065 125 1075 125 1085 129 1095 131 1105 135 1115 135 1125 134 1135 133 1145 128 1155 130 1165 136 1175 141 1185 162 1195 191 1205 227 1215 247 1225 211 1235 176 1245 148 1255 135 1265 133 1275 134 1285 132 1295 133"/><path class="bn-hi" d="M834.7 123 835 119 845 77 855 127 865 139 875 120 885 195 895 197 905 123 915 116 925 90 935 134 945 147 955 129 965 212 975 213 985 123 995 118 1005 98 1015 140 1025 155 1035 139 1045 218 1055 219 1065 139 1075 134 1085 121 1095 158 1105 174 1115 164 1125 232 1135 232 1145 136 1155 133 1165 123 1175 163 1185 197 1195 216 1205 320 1215 341 1225 224 1235 184 1245 138 1255 162 1265 174 1275 164 1285 235 1295 236"/><path class="bn-hi" d="M840 123 845 104 855 125 865 123 875 105 885 103 895 101 905 123 915 121 925 98 935 109 945 107 955 89 965 86 975 84 985 124 995 125 1005 104 1015 115 1025 113 1035 96 1045 94 1055 92 1065 129 1075 129 1085 111 1095 120 1105 120 1115 105 1125 103 1135 102 1145 142 1155 145 1165 130 1175 142 1185 158 1195 174 1205 210 1215 229 1225 237 1235 203 1245 153 1255 148 1265 143 1275 132 1285 130 1295 130"/><path class="bn-hi" d="M1064.4 123 1065 118 1075 121 1085 137 1095 209 1105 222 1115 164 1125 176 1135 173 1145 98 1155 101 1165 117 1175 194 1185 225 1195 196 1205 248 1215 264 1225 186 1235 152 1245 136 1255 196 1265 206 1275 150 1285 166 1295 163"/><path class="bn-hi" d="M1064.8 123 1065 122 1075 123 1085 125 1095 137 1105 140 1115 134 1125 144 1135 145 1145 127 1155 130 1165 134 1175 145 1185 166 1195 191 1205 238 1215 259 1225 211 1235 176 1245 147 1255 141 1265 140 1275 138 1285 146 1295 147"/><path class="bn-hi" d="M839 123 845 117 855 115 865 116 875 134 885 147 895 150 905 117 915 115 925 125 935 111 945 113 955 134 965 147 975 149 985 114 995 114 1005 126 1015 114 1025 115 1035 135 1045 147 1055 150 1065 118 1075 118 1085 132 1095 120 1105 123 1115 143 1125 152 1135 154 1145 125 1155 126 1165 139 1175 133 1185 154 1195 198 1205 249 1215 272 1225 211 1235 175 1245 154 1255 130 1265 129 1275 146 1285 155 1295 157"/><path class="bn-hi" d="M842.6 123 845 118 855 132 865 132 875 129 885 127 895 126 905 119 915 118 925 118 935 120 945 121 955 120 965 119 975 118 985 126 995 128 1005 131 1015 133 1025 135 1035 136 1045 135 1055 135 1065 145 1075 146 1085 152 1095 154 1105 158 1115 161 1125 160 1135 160 1145 165 1155 169 1165 177 1175 182 1185 204 1195 239 1205 277 1215 296 1225 264 1235 232 1245 207 1255 192 1265 190 1275 197 1285 195 1295 196"/><path class="bn-hi" d="M834.3 123 835 113 845 91 855 108 865 106 875 95 885 90 895 89 905 103 915 101 925 98 935 104 945 104 955 97 965 92 975 90 985 109 995 109 1005 110 1015 117 1025 118 1035 111 1045 107 1055 106 1065 117 1075 117 1085 119 1095 126 1105 128 1115 121 1125 117 1135 117 1145 130 1155 132 1165 136 1175 146 1185 166 1195 190 1205 225 1215 245 1225 221 1235 185 1245 154 1255 146 1265 143 1275 139 1285 136 1295 137"/><path class="bn-hi" d="M835.9 123 845 104 855 119 865 118 875 113 885 113 895 112 905 116 915 114 925 110 935 112 945 111 955 109 965 109 975 108 985 121 995 122 1005 120 1015 122 1025 122 1035 122 1045 122 1055 122 1065 132 1075 133 1085 131 1095 133 1105 135 1115 135 1125 135 1135 134 1145 142 1155 144 1165 145 1175 150 1185 169 1195 195 1205 233 1215 254 1225 229 1235 194 1245 161 1255 150 1265 147 1275 148 1285 149 1295 149"/><path class="bn-hi" d="M839.8 123 845 115 855 125 865 124 875 124 885 115 895 113 905 97 915 96 925 97 935 95 945 94 955 95 965 88 975 86 985 90 995 91 1005 93 1015 92 1025 91 1035 92 1045 87 1055 86 1065 100 1075 100 1085 103 1095 104 1105 105 1115 106 1125 101 1135 100 1145 111 1155 113 1165 116 1175 120 1185 138 1195 166 1205 201 1215 221 1225 181 1235 146 1245 115 1255 102 1265 99 1275 100 1285 99 1295 99"/><path class="bn-hi" d="M840.7 123 845 118 855 123 865 122 875 128 885 121 895 120 905 109 915 108 925 112 935 105 945 105 955 113 965 107 975 106 985 108 995 109 1005 115 1015 110 1025 111 1035 117 1045 113 1055 113 1065 112 1075 112 1085 119 1095 116 1105 118 1115 125 1125 121 1135 121 1145 123 1155 125 1165 132 1175 134 1185 155 1195 187 1205 223 1215 243 1225 213 1235 179 1245 153 1255 137 1265 135 1275 142 1285 140 1295 140"/><path class="bn-hi" d="M835 123 835 122 845 116 855 112 865 113 875 128 885 118 895 117 905 111 915 111 925 123 935 106 945 108 955 128 965 119 975 118 985 123 995 126 1005 141 1015 124 1025 128 1035 150 1045 142 1055 141 1065 139 1075 141 1085 156 1095 143 1105 149 1115 169 1125 162 1135 161 1145 152 1155 156 1165 172 1175 164 1185 189 1195 237 1205 271 1215 289 1225 250 1235 218 1245 202 1255 172 1265 173 1275 196 1285 190 1295 190"/><path class="bn-hi" d="M833.8 123 835 108 845 86 855 101 865 100 875 96 885 101 895 102 905 87 915 87 925 83 935 86 945 86 955 84 965 89 975 89 985 90 995 92 1005 91 1015 93 1025 94 1035 93 1045 98 1055 99 1065 100 1075 101 1085 101 1095 105 1105 108 1115 107 1125 112 1135 113 1145 113 1155 116 1165 118 1175 125 1185 144 1195 171 1205 214 1215 235 1225 201 1235 166 1245 136 1255 126 1265 124 1275 125 1285 130 1295 131"/><path class="bn-hi" d="M834.5 123 835 117 845 96 855 111 865 111 875 108 885 112 895 112 905 115 915 112 925 103 935 111 945 113 955 109 965 127 975 127 985 120 995 118 1005 113 1015 121 1025 124 1035 121 1045 138 1055 139 1065 127 1075 125 1085 122 1095 131 1105 135 1115 133 1125 146 1135 147 1145 135 1155 135 1165 135 1175 145 1185 167 1195 194 1205 245 1215 265 1225 221 1235 184 1245 148 1255 141 1265 140 1275 139 1285 152 1295 154"/><path class="bn-hi" d="M899.1 123 905 87 915 83 925 72 935 75 945 74 955 68 965 69 975 68 985 80 995 78 1005 68 1015 72 1025 71 1035 66 1045 67 1055 67 1065 107 1075 105 1085 98 1095 103 1105 104 1115 98 1125 99 1135 99 1145 121 1155 122 1165 117 1175 124 1185 142 1195 165 1205 203 1215 224 1225 205 1235 169 1245 131 1255 121 1265 118 1275 115 1285 116 1295 116"/><path class="bn-hi" d="M834.1 123 835 111 845 89 855 106 865 105 875 99 885 103 895 103 905 89 915 87 925 83 935 87 945 86 955 83 965 87 975 87 985 88 995 87 1005 86 1015 90 1025 90 1035 87 1045 90 1055 91 1065 100 1075 99 1085 99 1095 105 1105 106 1115 103 1125 105 1135 106 1145 106 1155 108 1165 110 1175 118 1185 136 1195 160 1205 200 1215 221 1225 187 1235 151 1245 119 1255 112 1265 110 1275 106 1285 108 1295 110"/><path class="bn-hi" d="M843.6 123 845 118 855 133 865 130 875 119 885 117 895 116 905 107 915 104 925 90 935 92 945 90 955 81 965 73 975 72 985 109 995 109 1005 97 1015 100 1025 99 1035 92 1045 86 1055 85 1065 122 1075 121 1085 112 1095 115 1105 116 1115 109 1125 104 1135 104 1145 139 1155 140 1165 134 1175 141 1185 159 1195 183 1205 217 1215 237 1225 228 1235 192 1245 151 1255 139 1265 135 1275 131 1285 127 1295 128"/><path class="bn-hi" d="M839 123 845 111 855 126 865 125 875 119 885 116 895 116 905 114 915 112 925 108 935 112 945 112 955 107 965 104 975 104 985 111 995 111 1005 108 1015 113 1025 113 1035 108 1045 106 1055 106 1065 111 1075 110 1085 109 1095 113 1105 115 1115 111 1125 108 1135 108 1145 115 1155 116 1165 117 1175 124 1185 142 1195 166 1205 201 1215 221 1225 200 1235 164 1245 132 1255 122 1265 120 1275 118 1285 115 1295 116"/><path class="bn-hi" d="M834.2 123 835 112 845 121 855 119 865 126 875 151 885 156 895 156 905 86 915 85 925 114 935 99 945 107 955 138 965 143 975 143 985 76 995 76 1005 109 1015 94 1025 104 1035 136 1045 141 1055 141 1065 75 1075 74 1085 110 1095 95 1105 107 1115 140 1125 142 1135 141 1145 81 1155 82 1165 121 1175 110 1185 139 1195 201 1205 240 1215 259 1225 161 1235 126 1245 131 1255 103 1265 111 1275 146 1285 149 1295 148"/><path class="bn-hi" d="M833.8 123 835 107 845 102 855 99 865 98 875 110 885 92 895 91 905 88 915 87 925 101 935 84 945 84 955 100 965 81 975 79 985 94 995 96 1005 111 1015 96 1025 96 1035 113 1045 95 1055 95 1065 104 1075 105 1085 121 1095 107 1105 109 1115 124 1125 107 1135 107 1145 122 1155 124 1165 140 1175 132 1185 151 1195 192 1205 215 1215 235 1225 210 1235 176 1245 158 1255 133 1265 131 1275 144 1285 131 1295 131"/><path class="bn-hi" d="M839.1 123 845 102 855 129 865 131 875 126 885 187 895 193 905 126 915 122 925 104 935 121 945 125 955 120 965 188 975 193 985 123 995 120 1005 105 1015 122 1025 127 1035 123 1045 190 1055 196 1065 122 1075 119 1085 105 1095 123 1105 129 1115 125 1125 190 1135 196 1145 127 1155 125 1165 115 1175 136 1185 158 1195 183 1205 287 1215 313 1225 214 1235 176 1245 132 1255 135 1265 137 1275 136 1285 204 1295 210"/><path class="bn-hi" d="M903.6 123 905 118 915 117 925 118 935 140 945 142 955 123 965 130 975 129 985 98 995 98 1005 100 1015 129 1025 131 1035 108 1045 118 1055 118 1065 98 1075 97 1085 100 1095 130 1105 133 1115 108 1125 119 1135 119 1145 105 1155 106 1165 110 1175 143 1185 163 1195 167 1205 215 1215 236 1225 188 1235 151 1245 123 1255 139 1265 138 1275 114 1285 127 1295 127"/><path class="bn-hi" d="M834.9 123 835 121 845 121 855 125 865 133 875 148 885 134 895 131 905 114 915 115 925 136 935 127 945 136 955 157 965 143 975 139 985 122 995 125 1005 150 1015 141 1025 152 1035 173 1045 161 1055 158 1065 125 1075 127 1085 151 1095 144 1105 156 1115 175 1125 164 1135 162 1145 132 1155 135 1165 159 1175 157 1185 185 1195 232 1205 261 1215 278 1225 219 1235 186 1245 177 1255 157 1265 162 1275 182 1285 173 1295 172"/><path class="bn-hi" d="M841.7 123 845 108 855 120 865 117 875 110 885 110 895 109 905 152 915 148 925 118 935 118 945 116 955 110 965 110 975 109 985 156 995 154 1005 125 1015 124 1025 123 1035 118 1045 119 1055 119 1065 160 1075 158 1085 132 1095 132 1105 131 1115 126 1125 127 1135 127 1145 165 1155 164 1165 143 1175 145 1185 162 1195 186 1205 224 1215 245 1225 251 1235 214 1245 155 1255 141 1265 136 1275 132 1285 134 1295 135"/><path class="bn-hi" d="M842.8 123 845 119 855 135 865 135 875 130 885 131 895 131 905 124 915 123 925 123 935 132 945 133 955 126 965 126 975 125 985 122 995 124 1005 127 1015 138 1025 140 1035 132 1045 132 1055 131 1065 129 1075 130 1085 135 1095 145 1105 149 1115 143 1125 141 1135 141 1145 135 1155 138 1165 145 1175 158 1185 179 1195 202 1205 238 1215 257 1225 220 1235 187 1245 161 1255 158 1265 158 1275 154 1285 152 1295 152"/><path class="bn-hi" d="M833.2 123 835 100 845 83 855 96 865 95 875 92 885 85 895 83 905 97 915 96 925 100 935 101 945 101 955 100 965 93 975 91 985 110 995 111 1005 117 1015 119 1025 120 1035 120 1045 115 1055 114 1065 116 1075 117 1085 125 1095 127 1105 130 1115 130 1125 124 1135 124 1145 136 1155 139 1165 148 1175 153 1185 173 1195 201 1205 235 1215 256 1225 224 1235 189 1245 167 1255 154 1265 153 1275 155 1285 150 1295 150"/><path class="bn-hi" d="M884.7 123 885 122 895 119 905 116 915 117 925 146 935 116 945 115 955 146 965 105 975 102 985 108 995 111 1005 140 1015 112 1025 112 1035 141 1045 105 1055 103 1065 107 1075 109 1085 134 1095 111 1105 112 1115 137 1125 106 1135 105 1145 116 1155 119 1165 141 1175 126 1185 144 1195 193 1205 207 1215 227 1225 188 1235 153 1245 142 1255 107 1265 103 1275 125 1285 100 1295 100"/><path class="bn-hi" d="M839.1 123 845 97 855 132 865 129 875 97 885 101 895 101 905 141 915 139 925 124 935 145 945 144 955 121 965 126 975 125 985 134 995 134 1005 123 1015 143 1025 143 1035 122 1045 128 1055 127 1065 115 1075 113 1085 103 1095 121 1105 123 1115 105 1125 111 1135 111 1145 116 1155 116 1165 110 1175 127 1185 148 1195 165 1205 213 1215 234 1225 199 1235 162 1245 118 1255 116 1265 112 1275 100 1285 106 1295 107"/><path class="bn-hi" d="M895.9 123 905 66 915 64 925 71 935 63 945 63 955 71 965 57 975 55 985 66 995 65 1005 75 1015 68 1025 68 1035 77 1045 64 1055 63 1065 87 1075 86 1085 97 1095 91 1105 94 1115 101 1125 89 1135 88 1145 106 1155 108 1165 119 1175 118 1185 138 1195 173 1205 200 1215 219 1225 190 1235 155 1245 133 1255 115 1265 114 1275 122 1285 112 1295 112"/><path class="bn-hi" d="M895.4 123 905 106 915 106 925 118 935 110 945 110 955 120 965 103 975 101 985 101 995 102 1005 116 1015 109 1025 110 1035 120 1045 105 1055 104 1065 97 1075 97 1085 110 1095 105 1105 108 1115 116 1125 103 1135 103 1145 112 1155 115 1165 127 1175 127 1185 148 1195 184 1205 213 1215 233 1225 203 1235 168 1245 147 1255 129 1265 127 1275 135 1285 125 1295 126"/><path class="bn-hi" d="M927.2 123 935 119 945 118 955 119 965 115 975 114 985 136 995 136 1005 122 1015 117 1025 117 1035 119 1045 115 1055 114 1065 137 1075 137 1085 126 1095 122 1105 123 1115 124 1125 120 1135 120 1145 142 1155 144 1165 137 1175 137 1185 155 1195 184 1205 220 1215 240 1225 231 1235 195 1245 149 1255 130 1265 125 1275 127 1285 125 1295 125"/><path class="bn-hi" d="M832.3 123 835 87 845 94 855 173 865 191 875 143 885 138 895 131 905 48 915 47 925 78 935 145 945 166 955 125 965 120 975 113 985 41 995 42 1005 76 1015 141 1025 162 1035 124 1045 120 1055 114 1065 54 1075 54 1085 88 1095 154 1105 177 1115 138 1125 134 1135 128 1145 66 1155 68 1165 102 1175 168 1185 207 1195 198 1205 235 1215 248 1225 148 1235 113 1245 114 1255 162 1265 179 1275 144 1285 142 1295 137"/><path class="bn-hi" d="M831.2 123 835 72 845 49 855 64 865 64 875 58 885 56 895 55 905 54 915 51 925 46 935 50 945 50 955 47 965 45 975 44 985 55 995 55 1005 53 1015 57 1025 59 1035 56 1045 55 1055 55 1065 65 1075 63 1085 63 1095 68 1105 72 1115 70 1125 69 1135 69 1145 82 1155 83 1165 84 1175 92 1185 114 1195 140 1205 177 1215 197 1225 164 1235 128 1245 97 1255 88 1265 88 1275 88 1285 89 1295 89"/><path class="bn-hi" d="M836.4 123 845 122 855 129 865 127 875 127 885 100 895 98 905 93 915 93 925 109 935 105 945 103 955 105 965 80 975 78 985 92 995 94 1005 111 1015 108 1025 107 1035 109 1045 87 1055 86 1065 94 1075 95 1085 111 1095 108 1105 109 1115 110 1125 90 1135 89 1145 111 1155 114 1165 129 1175 130 1185 149 1195 179 1205 199 1215 219 1225 194 1235 160 1245 142 1255 125 1265 121 1275 124 1285 106 1295 107"/><path class="bn-hi" d="M900.9 123 905 112 915 116 925 195 935 114 945 119 955 210 965 137 975 134 985 93 995 98 1005 175 1015 97 1025 103 1035 190 1045 121 1055 119 1065 84 1075 87 1085 161 1095 88 1105 94 1115 177 1125 112 1135 109 1145 83 1155 87 1165 160 1175 93 1185 117 1195 224 1205 201 1215 219 1225 169 1235 136 1245 176 1255 91 1265 93 1275 173 1285 113 1295 111"/><path class="bn-hi" d="M897.6 123 905 102 915 105 925 148 935 147 945 149 955 160 965 124 975 121 985 95 995 99 1005 144 1015 143 1025 147 1035 158 1045 122 1055 120 1065 96 1075 98 1085 143 1095 143 1105 148 1115 160 1125 125 1135 123 1145 101 1155 105 1165 148 1175 152 1185 175 1195 214 1205 221 1215 239 1225 181 1235 148 1245 160 1255 145 1265 147 1275 160 1285 128 1295 127"/><path class="bn-hi" d="M980 123 985 120 995 126 1005 146 1015 220 1025 222 1035 151 1045 129 1055 125 1065 121 1075 125 1085 147 1095 224 1105 227 1115 154 1125 131 1135 127 1145 126 1155 132 1165 155 1175 236 1185 257 1195 211 1205 225 1215 242 1225 207 1235 176 1245 165 1255 227 1265 227 1275 156 1285 134 1295 131"/><path class="bn-hi" d="M835.3 123 845 86 855 98 865 99 875 98 885 121 895 122 905 118 915 111 925 82 935 84 945 88 955 91 965 135 975 137 985 127 995 122 1005 98 1015 100 1025 105 1035 111 1045 156 1055 159 1065 123 1075 118 1085 95 1095 98 1105 105 1115 109 1125 150 1135 152 1145 133 1155 130 1165 111 1175 118 1185 142 1195 175 1205 254 1215 276 1225 226 1235 187 1245 136 1255 126 1265 128 1275 135 1285 178 1295 180"/><path class="bn-hi" d="M904.1 123 905 119 915 120 925 130 935 117 945 119 955 137 965 151 975 151 985 148 995 152 1005 166 1015 154 1025 156 1035 175 1045 187 1055 187 1065 157 1075 160 1085 175 1095 164 1105 167 1115 185 1125 195 1135 196 1145 170 1155 175 1165 189 1175 183 1185 203 1195 247 1205 296 1215 317 1225 255 1235 223 1245 204 1255 180 1265 179 1275 197 1285 207 1295 208"/><path class="bn-hi" d="M903.1 123 905 119 915 116 925 101 935 120 945 120 955 100 965 119 975 119 985 122 995 122 1005 111 1015 131 1025 132 1035 114 1045 132 1055 133 1065 130 1075 129 1085 121 1095 140 1105 142 1115 125 1125 138 1135 139 1145 139 1155 140 1165 136 1175 155 1185 175 1195 190 1205 241 1215 262 1225 225 1235 189 1245 148 1255 151 1265 149 1275 135 1285 149 1295 150"/><path class="bn-hi" d="M841.1 123 845 116 855 145 865 145 875 124 885 125 895 125 905 116 915 116 925 116 935 136 945 136 955 115 965 115 975 115 985 114 995 116 1005 119 1015 141 1025 142 1035 120 1045 120 1055 120 1065 118 1075 119 1085 124 1095 146 1105 148 1115 126 1125 125 1135 125 1145 122 1155 125 1165 131 1175 155 1185 174 1195 182 1205 217 1215 238 1225 206 1235 172 1245 145 1255 153 1265 149 1275 128 1285 125 1295 126"/><path class="bn-hi" d="M834.9 123 835 122 845 101 855 119 865 118 875 109 885 108 895 107 905 90 915 90 925 86 935 92 945 91 955 84 965 83 975 82 985 82 995 83 1005 82 1015 87 1025 87 1035 81 1045 81 1055 81 1065 90 1075 90 1085 89 1095 95 1105 96 1115 91 1125 91 1135 91 1145 94 1155 96 1165 97 1175 105 1185 123 1195 146 1205 183 1215 204 1225 169 1235 134 1245 102 1255 93 1265 90 1275 87 1285 87 1295 88"/><path class="bn-hi" d="M1014.2 123 1015 119 1025 118 1035 164 1045 125 1055 122 1065 138 1075 140 1085 164 1095 122 1105 123 1115 165 1125 127 1135 125 1145 136 1155 139 1165 161 1175 130 1185 148 1195 210 1205 217 1215 235 1225 202 1235 167 1245 153 1255 108 1265 104 1275 137 1285 108 1295 107"/><path class="bn-hi" d="M833.1 123 835 98 845 79 855 102 865 101 875 87 885 85 895 85 905 68 915 66 925 64 935 78 945 78 955 62 965 60 975 60 985 62 995 61 1005 61 1015 79 1025 79 1035 61 1045 60 1055 60 1065 60 1075 59 1085 60 1095 77 1105 79 1115 62 1125 60 1135 61 1145 63 1155 64 1165 66 1175 86 1185 105 1195 115 1205 151 1215 172 1225 149 1235 113 1245 82 1255 88 1265 86 1275 68 1285 67 1295 68"/><path class="bn-hi" d="M840.1 123 845 104 855 134 865 133 875 113 885 132 895 133 905 142 915 139 925 115 935 137 945 138 955 118 965 141 975 142 985 152 995 151 1005 130 1015 153 1025 154 1035 135 1045 158 1055 159 1065 164 1075 164 1085 147 1095 167 1105 170 1115 154 1125 173 1135 175 1145 178 1155 179 1165 167 1175 188 1185 208 1195 224 1205 280 1215 301 1225 275 1235 240 1245 192 1255 196 1265 194 1275 182 1285 201 1295 203"/><path class="bn-hi" d="M841 123 845 116 855 130 865 130 875 126 885 125 895 125 905 120 915 118 925 117 935 121 945 121 955 118 965 118 975 118 985 120 995 121 1005 122 1015 126 1025 127 1035 125 1045 126 1055 126 1065 128 1075 127 1085 130 1095 134 1105 136 1115 135 1125 135 1135 135 1145 138 1155 140 1165 144 1175 151 1185 170 1195 197 1205 234 1215 255 1225 226 1235 191 1245 162 1255 152 1265 151 1275 151 1285 151 1295 152"/><path class="bn-hi" d="M924.1 123 925 119 935 114 945 113 955 116 965 150 975 151 985 160 995 156 1005 116 1015 111 1025 110 1035 114 1045 144 1055 146 1065 154 1075 150 1085 116 1095 112 1105 113 1115 116 1125 140 1135 141 1145 151 1155 148 1165 124 1175 124 1185 142 1195 173 1205 233 1215 256 1225 240 1235 200 1245 134 1255 116 1265 112 1275 115 1285 134 1295 136"/><path class="bn-hi" d="M834.1 123 835 111 845 99 855 86 865 93 875 130 885 175 895 179 905 94 915 90 925 99 935 69 945 77 955 122 965 167 975 171 985 95 995 93 1005 106 1015 76 1025 85 1035 131 1045 175 1055 179 1065 106 1075 103 1085 118 1095 90 1105 100 1115 146 1125 186 1135 189 1145 117 1155 116 1165 134 1175 108 1185 136 1195 212 1205 289 1215 312 1225 199 1235 162 1245 147 1255 104 1265 111 1275 161 1285 201 1295 205"/><path class="bn-hi" d="M834.3 123 835 114 845 93 855 112 865 111 875 102 885 102 895 101 905 115 915 113 925 109 935 114 945 114 955 109 965 110 975 108 985 123 995 124 1005 123 1015 127 1025 128 1035 125 1045 126 1055 126 1065 131 1075 131 1085 132 1095 136 1105 138 1115 136 1125 136 1135 136 1145 142 1155 144 1165 146 1175 153 1185 172 1195 197 1205 235 1215 256 1225 228 1235 193 1245 161 1255 151 1265 149 1275 149 1285 150 1295 150"/><path class="bn-hi" d="M1123.7 123 1125 116 1135 116 1145 149 1155 155 1165 182 1175 128 1185 142 1195 218 1205 201 1215 221 1225 242 1235 211 1245 205 1255 131 1265 122 1275 170 1285 115 1295 116"/><path class="bn-hi" d="M835.4 123 845 95 855 132 865 132 875 105 885 120 895 121 905 86 915 80 925 64 935 118 945 124 955 78 965 124 975 125 985 86 995 83 1005 72 1015 128 1025 135 1035 92 1045 137 1055 139 1065 118 1075 116 1085 109 1095 160 1105 169 1115 131 1125 169 1135 170 1145 118 1155 117 1165 115 1175 168 1185 196 1195 190 1205 267 1215 287 1225 203 1235 165 1245 127 1255 164 1265 169 1275 134 1285 176 1295 177"/><path class="bn-hi" d="M841.1 123 845 99 855 128 865 122 875 87 885 84 895 83 905 140 915 137 925 96 935 115 945 110 955 76 965 73 975 72 985 142 995 141 1005 104 1015 123 1025 119 1035 88 1045 86 1055 85 1065 146 1075 146 1085 111 1095 129 1105 126 1115 96 1125 93 1135 93 1145 158 1155 160 1165 130 1175 150 1185 166 1195 167 1205 202 1215 222 1225 249 1235 214 1245 149 1255 152 1265 146 1275 119 1285 118 1295 119"/><path class="bn-hi" d="M834.4 123 835 115 845 93 855 110 865 110 875 109 885 133 895 135 905 109 915 108 925 104 935 109 945 111 955 112 965 137 975 139 985 116 995 117 1005 117 1015 122 1025 124 1035 126 1045 151 1055 154 1065 121 1075 122 1085 123 1095 129 1105 133 1115 135 1125 159 1135 161 1145 132 1155 134 1165 137 1175 146 1185 167 1195 196 1205 258 1215 281 1225 216 1235 181 1245 152 1255 144 1265 144 1275 147 1285 171 1295 174"/><path class="bn-hi" d="M897.8 123 905 109 915 107 925 112 935 114 945 114 955 113 965 108 975 108 985 102 995 103 1005 110 1015 113 1025 114 1035 113 1045 110 1055 109 1065 106 1075 106 1085 112 1095 116 1105 118 1115 118 1125 116 1135 116 1145 120 1155 122 1165 130 1175 137 1185 159 1195 190 1205 230 1215 250 1225 214 1235 179 1245 152 1255 139 1265 135 1275 134 1285 133 1295 135"/><path class="bn-hi" d="M835.3 123 845 82 855 116 865 116 875 90 885 107 895 107 905 121 915 115 925 87 935 124 945 127 955 93 965 128 975 129 985 118 995 115 1005 92 1015 129 1025 133 1035 101 1045 135 1055 136 1065 118 1075 115 1085 95 1095 130 1105 135 1115 106 1125 134 1135 134 1145 122 1155 120 1165 108 1175 141 1185 164 1195 170 1205 233 1215 253 1225 204 1235 165 1245 119 1255 131 1265 132 1275 112 1285 136 1295 138"/><path class="bn-hi" d="M844.2 123 845 119 855 126 865 124 875 121 885 124 895 124 905 159 915 156 925 125 935 116 945 114 955 117 965 121 975 121 985 146 995 145 1005 115 1015 105 1025 104 1035 107 1045 112 1055 112 1065 142 1075 140 1085 112 1095 103 1105 102 1115 105 1125 108 1135 109 1145 141 1155 141 1165 116 1175 110 1185 126 1195 157 1205 198 1215 218 1225 226 1235 189 1245 130 1255 107 1265 102 1275 106 1285 110 1295 111"/><path class="bn-hi" d="M833.5 123 835 104 845 84 855 100 865 101 875 96 885 97 895 96 905 103 915 101 925 99 935 103 945 105 955 105 965 110 975 109 985 112 995 112 1005 114 1015 117 1025 122 1035 124 1045 128 1055 128 1065 124 1075 124 1085 127 1095 132 1105 138 1115 140 1125 144 1135 143 1145 136 1155 138 1165 144 1175 152 1185 176 1195 207 1205 248 1215 267 1225 232 1235 197 1245 170 1255 160 1265 161 1275 166 1285 169 1295 169"/><path class="bn-hi" d="M843.3 123 845 120 855 140 865 144 875 141 885 155 895 155 905 122 915 120 925 120 935 129 945 134 955 133 965 150 975 149 985 110 995 110 1005 112 1015 121 1025 126 1035 125 1045 143 1055 143 1065 108 1075 106 1085 110 1095 120 1105 126 1115 124 1125 141 1135 142 1145 111 1155 111 1165 115 1175 127 1185 149 1195 175 1205 229 1215 250 1225 195 1235 158 1245 129 1255 124 1265 124 1275 123 1285 139 1295 141"/><line class="bn-thr" x1="0" x2="1300" y1="123" y2="123"/><path class="bn-obs" d="M655 568 665 567 675 568 685 567 695 566 705 565 715 564 725 562 735 561 745 561 755 560 765 558 775 558 785 557 795 556 805 555 815 554 825 157 835 115 845 115 855 116 865 116 875 117 885 117 895 117 905 117 915 117 925 117 935 117 945 118 955 117 965 118 975 117 985 119 995 120 1005 120 1015 120 1025 121 1035 122 1045 122 1055 124 1065 125 1075 126 1085 127 1095 128 1105 129 1115 130 1125 131 1135 132 1145 134 1155 136 1165 137 1175 139 1185 162 1195 190 1205 233 1215 242 1225 207 1235 174 1245 147 1255 143 1265 144 1275 146 1285 146 1295 148"/><path class="bn-hist" d="M5 527 15 526 25 526 35 526 45 515 55 455 65 396 75 357 85 345 95 344 105 348 115 348 125 350 135 348 145 348 155 359 165 472 175 533 185 536 195 536 205 529 215 492 225 473 235 476 245 502 255 537 265 574 275 589 285 589 295 590 305 588 315 589 325 588 335 589 345 588 355 588 365 587 375 587 385 585 395 586 405 585 415 584 425 584 435 583 445 582 455 582 465 581 475 580 485 578 495 578 505 577 515 576 525 576 535 575 545 574 555 574 565 573 575 572 585 572 595 571 605 571 615 569 625 569 635 570 645 569 655 568"/></svg>
+<span class="bn-plot__y" style="top:89.71%">1,400</span><span class="bn-plot__y" style="top:60.29%">1,600</span><span class="bn-plot__y" style="top:30.88%">1,800</span><span class="bn-plot__y" style="top:1.47%">2,000</span>
+<span class="bn-plot__thr" style="top:18.09%">Alarm &middot; 1,887&nbsp;&deg;R</span>
+<span class="bn-plot__lead" style="left:64.23%;top:16.87%;height:49.31%"></span>
+<span class="bn-plot__mark" style="left:64.23%;top:16.87%"></span>
+<span class="bn-plot__note" style="left:64.23%;top:66.18%"><b>The engine crossed here</b>2 min 50 s after the forecast</span>
+<span class="bn-plot__cursor" hidden></span>
+<span class="bn-plot__read bn-label" hidden></span>
+</div>
+<p class="bn-label bn-plot__unit bn-plot__unit--plan">Planned throttle, known ahead</p>
+<div class="bn-plot__plan">
+<svg viewBox="0 0 1300 40" preserveAspectRatio="none" aria-hidden="true"><line class="bn-now" x1="660" x2="660" y1="0" y2="40"/><path class="bn-plan-past" d="M0 31.9 10 31.9 10 31.9 20 31.9 20 31.9 30 31.9 30 31.9 40 31.9 40 31.3 50 31.3 50 27.4 60 27.4 60 22.9 70 22.9 70 20 80 20 80 19 90 19 90 19 100 19 100 19.2 110 19.2 110 19.3 120 19.3 120 19.4 130 19.4 130 19.3 140 19.3 140 19.3 150 19.3 150 19.9 160 19.9 160 27.6 170 27.6 170 32.4 180 32.4 180 32.6 190 32.6 190 32.6 200 32.6 200 32.2 210 32.2 210 29.8 220 29.8 220 28.4 230 28.4 230 28.5 240 28.5 240 30.2 250 30.2 250 32.5 260 32.5 260 34.8 270 34.8 270 35.8 280 35.8 280 35.9 290 35.9 290 35.9 300 35.9 300 35.9 310 35.9 310 36 320 36 320 35.9 330 35.9 330 36 340 36 340 36 350 36 350 36 360 36 360 36 370 36 370 36 380 36 380 35.9 390 35.9 390 36 400 36 400 36 410 36 410 36 420 36 420 36 430 36 430 36 440 36 440 36 450 36 450 36 460 36 460 36 470 36 470 36 480 36 480 36 490 36 490 36 500 36 500 36 510 36 510 36 520 36 520 36 530 36 530 36 540 36 540 36 550 36 550 36 560 36 560 36 570 36 570 36 580 36 580 36 590 36 590 36 600 36 600 36 610 36 610 35.9 620 35.9 620 35.9 630 35.9 630 36 640 36 640 36 650 36 650 36 660 36"/><path class="bn-plan" d="M660 36 660 35.9 670 35.9 670 36 680 36 680 36 690 36 690 36 700 36 700 36 710 36 710 36 720 36 720 36 730 36 730 35.9 740 35.9 740 36 750 36 750 36 760 36 760 36 770 36 770 36 780 36 780 36 790 36 790 36 800 36 800 36 810 36 810 36 820 36 820 8.3 830 8.3 830 5.3 840 5.3 840 5.3 850 5.3 850 5.2 860 5.2 860 5.2 870 5.2 870 5.1 880 5.1 880 5.1 890 5.1 890 5.1 900 5.1 900 5.1 910 5.1 910 5.1 920 5.1 920 5 930 5 930 4.9 940 4.9 940 4.9 950 4.9 950 4.9 960 4.9 960 4.9 970 4.9 970 4.8 980 4.8 980 4.8 990 4.8 990 4.9 1000 4.9 1000 4.8 1010 4.8 1010 4.7 1020 4.7 1020 4.7 1030 4.7 1030 4.7 1040 4.7 1040 4.7 1050 4.7 1050 4.7 1060 4.7 1060 4.6 1070 4.6 1070 4.5 1080 4.5 1080 4.5 1090 4.5 1090 4.5 1100 4.5 1100 4.5 1110 4.5 1110 4.5 1120 4.5 1120 4.5 1130 4.5 1130 4.5 1140 4.5 1140 4.5 1150 4.5 1150 4.5 1160 4.5 1160 4.5 1170 4.5 1170 4.5 1180 4.5 1180 6.2 1190 6.2 1190 8.3 1200 8.3 1200 11.5 1210 11.5 1210 12.4 1220 12.4 1220 9.6 1230 9.6 1230 6.9 1240 6.9 1240 4.6 1250 4.6 1250 4.1 1260 4.1 1260 4 1270 4 1270 4.1 1280 4.1 1280 4 1290 4 1290 4 1300 4"/></svg>
+</div>
+<div class="bn-plot__axis"><span class="bn-plot__x" style="left:4.62%">−10 min</span><span class="bn-plot__x" style="left:27.69%">−5 min</span><span class="bn-plot__x bn-plot__x--now" style="left:50.77%">now</span><span class="bn-plot__x" style="left:73.85%">+5 min</span><span class="bn-plot__x" style="left:96.92%">+10 min</span></div>
+</div>
+<div class="bn-q__legend">
+<span><i class="bn-key bn-key--hist"></i>Measured</span>
+<span><i class="bn-key bn-key--obs"></i>What happened next</span>
+<span><i class="bn-key bn-key--lo"></i>Forecast path, below the alarm</span>
+<span><i class="bn-key bn-key--hi"></i>Forecast path, after it crosses</span>
+</div>
+<div class="bn-q__answer">
+<p class="bn-chip">The answer</p>
+<div class="bn-q__cells">
+<div><b>88%</b><span class="bn-label">Chance of crossing</span><p>113 of the 128 paths cross the alarm within the 10 min 40 s forecast.</p></div>
+<div><b>3 min</b><span class="bn-label">Most likely when</span><p>83 of those paths first cross between 2 min 50 s and 3 min 10 s, just after the planned throttle opens.</p></div>
+<div><b>2 min 50 s</b><span class="bn-label">What happened</span><p>The engine crossed then. Nothing in the temperature history announces it; the forecast takes it from the plan.</p></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<div class="bn-stats">
+<div><b>1.2M · 4.7M</b><span class="bn-label">Parameters</span><p>Two members, in ONNX graphs of 6.5 and 20 MB.</p></div>
+<div><b>×0.93 · ×0.88</b><span class="bn-label">CRPS against Timestral-5M</span><p>On 48 real engineering test sets, with the pre-trained guide.</p></div>
+<div><b>55 ms</b><span class="bn-label">One signal, one CPU thread</span><p>A guided forecast of 32 paths from Bantham-1.2M.</p></div>
+<div><b>100%</b><span class="bn-label">Inside physical bounds</span><p>Every path value, on every test set.</p></div>
+</div>
+<section class="bn-band bn-band--white">
+<div class="bn-head">
+<div>
+<p class="bn-chip"><span>+</span>Why Bantham</p>
+<h2 id="built-for-physical-systems-small-enough-to-run-beside-them">Built for physical systems. <span>Small enough to run beside them.</span><a class="headerlink" href="#built-for-physical-systems-small-enough-to-run-beside-them" title="Permanent link">&para;</a></h2>
+</div>
+<div class="bn-head__aside bn-head__aside--end">
+<p><a class="md-button bn-pill" href="models/">Explore the models</a></p>
+</div>
+</div>
+<div class="bn-points">
+<div><span class="bn-label">01</span><h3>Paths, not only quantiles.</h3><p>Every forecast is a set of joint sample paths across several signals. Sustained exceedances, joint conditions and time to threshold are read off them.</p></div>
+<div><span class="bn-label">02</span><h3>Physical.</h3><p>A floor and a ceiling per target are enforced inside the model, on every path and every quantile.</p></div>
+<div><span class="bn-label">03</span><h3>Planned inputs.</h3><p>Setpoints, schedules and flight plans are read as known-future inputs, alongside measurements seen only in the past.</p></div>
+<div><span class="bn-label">04</span><h3>Guided.</h3><p>A pre-trained guide of a few thousand parameters steers each forecast inside the graph, and lifts small models most.</p></div>
+<div><span class="bn-label">05</span><h3>Small.</h3><p>Tens of milliseconds for a signal on one CPU thread. No GPU, no PyTorch, and no call to anyone's API.</p></div>
+<div><span class="bn-label">06</span><h3>Correctable.</h3><p>Fold in what the site knows with a maximum-entropy tilt: exact, convex, and honest about what is not reachable.</p></div>
+<div><span class="bn-label">07</span><h3>Familiar.</h3><p>The same calls as Timestral and Chronos-2, a GluonTS predictor, and a command-line tool for a CSV in, quantiles out.</p></div>
+<div><span class="bn-label">08</span><h3>Open.</h3><p>Apache-2.0, code and weights. The ONNX graph is a documented contract, so anything that runs ONNX can serve it.</p></div>
+</div>
+</section>
+<section class="bn-band bn-band--panel">
+<div class="bn-head">
+<div>
+<p class="bn-chip"><span>+</span>Events</p>
+<h2 id="ask-the-forecast-a-question">Ask the forecast <span>a question.</span><a class="headerlink" href="#ask-the-forecast-a-question" title="Permanent link">&para;</a></h2>
+</div>
+<div class="bn-head__aside">
+<p>Most forecasting models answer "what is the most likely value?". An engineer asks whether the temperature will cross the alarm threshold, and when. A Bantham forecast is a set of whole possible futures, 128 by default, and every question is answered by counting the paths on which it holds.</p>
+</div>
+</div>
+<div class="bn-split">
+<div class="bn-card">
+<div class="bn-card__bar"><span class="bn-label">events.py</span><span class="bn-label">Python</span></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">bantham</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">bantham.events</span><span class="w"> </span><span class="kn">import</span> <span class="n">above</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">model</span> <span class="o">=</span> <span class="n">bantham</span><span class="o">.</span><span class="n">Forecaster</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">&quot;digiLab-ai/bantham-1.2M&quot;</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">fc</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">forecast</span><span class="p">(</span><span class="n">history</span><span class="p">,</span> <span class="n">prediction_length</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>                    <span class="n">known_covariates</span><span class="o">=</span><span class="n">flight_plan</span><span class="p">,</span> <span class="n">floor</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">hot</span> <span class="o">=</span> <span class="n">above</span><span class="p">(</span><span class="s2">&quot;T48&quot;</span><span class="p">,</span> <span class="mf">1887.0</span><span class="p">)</span>       <span class="c1"># true or false at each step</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">fc</span><span class="o">.</span><span class="n">prob</span><span class="p">(</span><span class="n">hot</span><span class="p">)</span>                     <span class="c1"># will it cross the threshold?</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">fc</span><span class="o">.</span><span class="n">prob</span><span class="p">(</span><span class="n">hot</span><span class="o">.</span><span class="n">for_at_least</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>    <span class="c1"># ... and stay there ten steps?</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">fc</span><span class="o">.</span><span class="n">prob_by</span><span class="p">(</span><span class="n">hot</span><span class="p">)</span>                  <span class="c1"># P(crossed by step h)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">fc</span><span class="o">.</span><span class="n">paths</span>                         <span class="c1"># (B, 128, V, 64), all &gt;= 0</span>
 </code></pre></div>
-<h2 id="why-bantham">Why Bantham<a class="headerlink" href="#why-bantham" title="Permanent link">&para;</a></h2>
+</div>
+<div>
+<div class="bn-rows">
+<div><span class="bn-label">01</span><h3>Will it cross the threshold?</h3><p><code>fc.prob(hot)</code></p></div>
+<div><span class="bn-label">02</span><h3>And stay there for ten steps?</h3><p><code>fc.prob(hot.for_at_least(10))</code></p></div>
+<div><span class="bn-label">03</span><h3>By when?</h3><p><code>fc.prob_by(hot)</code></p></div>
+<div><span class="bn-label">04</span><h3>What do the futures look like?</h3><p><code>fc.paths</code></p></div>
+</div>
+<div class="bn-actions" style="margin-top: 1.4rem">
+<p><a class="md-button bn-dark" href="events/">How events work</a>
+<a class="md-button" href="constraints/">Hard constraints</a></p>
+</div>
+</div>
+</div>
+</section>
+<section class="bn-band">
+<div class="bn-head">
+<div>
+<p class="bn-chip"><span>+</span>Benchmarks</p>
+<h2 id="accuracy-for-size-48-real-engineering-test-sets">Accuracy for size. <span>48 real engineering test sets.</span><a class="headerlink" href="#accuracy-for-size-48-real-engineering-test-sets" title="Permanent link">&para;</a></h2>
+</div>
+<div class="bn-head__aside">
+<p>Every model is scored on identical windows. Bantham is built for driven, bounded, multichannel physical systems. It is not a general-purpose forecaster: series with no physical process behind them, such as retail sales or web traffic, are not what it was trained for.</p>
+</div>
+</div>
+<div class="bn-split">
+<figure>
+<div class="bn-card">
+<div class="bn-card__bar"><span class="bn-label">CRPS relative to Timestral-5M</span><span class="bn-label">Lower is better</span></div>
+<img src="assets/accuracy-vs-size.png" alt="CRPS relative to Timestral-5M against model size on 48 real engineering test sets, for Bantham-1.2M, Bantham-4.7M and other foundation models from 4M to 2.5B parameters">
+</div>
+<figcaption>Teal points are Bantham: at each size the backbone is on top and the same model with its guide is below.</figcaption>
+</figure>
+<div>
 <table>
 <thead>
 <tr>
-<th></th>
-<th></th>
+<th>Model</th>
+<th style="text-align: right;">CRPS against Timestral-5M</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Small</strong></td>
-<td>1.2M and 4.7M parameters, 6 to 20 MB of ONNX, tens of milliseconds for a signal on one CPU thread, no PyTorch</td>
+<td><strong>Bantham-1.2M</strong> with its guide</td>
+<td style="text-align: right;">×0.932</td>
 </tr>
 <tr>
-<td><strong>Guided</strong></td>
-<td>a pre-trained guide of a few thousand parameters steers each forecast inside the graph, and lifts small models most</td>
+<td><strong>Bantham-4.7M</strong> with its guide</td>
+<td style="text-align: right;">×0.883</td>
 </tr>
 <tr>
-<td><strong>Multivariate</strong></td>
-<td>several targets forecast jointly, with past-only and known-future covariates</td>
+<td>Timestral-5M (5.2M parameters)</td>
+<td style="text-align: right;">×1.000</td>
 </tr>
 <tr>
-<td><strong>Physical</strong></td>
-<td>hard floors and ceilings enforced inside the graph on every path and quantile</td>
-</tr>
-<tr>
-<td><strong>Paths, not only quantiles</strong></td>
-<td>sustained exceedances, joint conditions, time to threshold, read off joint sample paths</td>
-</tr>
-<tr>
-<td><strong>Correctable</strong></td>
-<td>fold in what the site knows with a maximum-entropy tilt: exact, convex, and honest about infeasibility</td>
-</tr>
-<tr>
-<td><strong>Familiar</strong></td>
-<td>the same calls as Timestral and Chronos-2, a GluonTS predictor for the benchmarks</td>
-</tr>
-<tr>
-<td><strong>Open</strong></td>
-<td>Apache-2.0, code and weights; the ONNX graph is a documented contract</td>
+<td>Timestral-28M</td>
+<td style="text-align: right;">×0.910</td>
 </tr>
 </tbody>
 </table>
-<h2 id="where-to-start">Where to start<a class="headerlink" href="#where-to-start" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="quickstart/">Quickstart</a> — install and a first forecast.</li>
-<li><a href="models/">The models</a> — the two members, guided and backbone graphs, and which to load.</li>
-<li><a href="inputs/">Preparing inputs</a> — from your arrays or DataFrame to a forecast-ready context.</li>
-<li><a href="forecasts/">Reading a forecast</a> — quantiles, paths, bands and labels.</li>
-<li><a href="events/">Events</a> — turning engineering questions into probabilities.</li>
-<li><a href="constraints/">Hard constraints</a> and <a href="maxent/">the maximum-entropy tilt</a> — tailoring one model to one asset.</li>
-<li><a href="migrating/">Coming from another model</a> — side by side with Timestral, Chronos-2, TimesFM and Toto.</li>
-<li><a href="onnx-contract/">The ONNX contract</a> — to serve Bantham from anything that runs ONNX.</li>
-</ul>
+<div class="bn-actions" style="margin-top: 1.4rem">
+<p><a class="md-button bn-dark" href="benchmarks/">Read the benchmarks</a></p>
+</div>
+</div>
+</div>
+</section>
+<section class="bn-band bn-band--panel">
+<div class="bn-lists">
+<div class="bn-list">
+<div class="bn-list__head">
+<p><span class="bn-label">Start here</span><a href="quickstart/">Quickstart</a></p>
+</div>
+<p><a class="bn-item" href="quickstart/"><span class="bn-label">01<br>First steps</span><span><b>Quickstart</b><small>Install, and a first forecast from arrays or a DataFrame.</small></span></a>
+<a class="bn-item" href="models/"><span class="bn-label">02<br>First steps</span><span><b>The models</b><small>The two members, guided and backbone graphs, and which to load.</small></span></a>
+<a class="bn-item" href="inputs/"><span class="bn-label">03<br>Guide</span><span><b>Preparing inputs</b><small>From your arrays or DataFrame to a forecast-ready context.</small></span></a>
+<a class="bn-item" href="forecasts/"><span class="bn-label">04<br>Guide</span><span><b>Reading a forecast</b><small>Quantiles, paths, and what each is for.</small></span></a>
+<a class="bn-item" href="events/"><span class="bn-label">05<br>Guide</span><span><b>Events</b><small>Turning engineering questions into probabilities.</small></span></a>
+<a class="bn-item" href="constraints/"><span class="bn-label">06<br>Guide</span><span><b>Hard constraints</b><small>Floors, ceilings and rate limits, per asset.</small></span></a></p>
+</div>
+<div class="bn-list">
+<div class="bn-list__head">
+<p><span class="bn-label">Go further</span><a href="api/">API reference</a></p>
+</div>
+<p><a class="bn-item" href="maxent/"><span class="bn-label">07<br>Guide</span><span><b>The maximum-entropy tilt</b><small>Folding site knowledge into the forecast cloud.</small></span></a>
+<a class="bn-item" href="runtime/"><span class="bn-label">08<br>Guide</span><span><b>Long horizons and performance</b><small>Rollouts past the native horizon, speed knobs and load time.</small></span></a>
+<a class="bn-item" href="migrating/"><span class="bn-label">09<br>Guide</span><span><b>Coming from another model</b><small>Side by side with Timestral, Chronos-2, TimesFM and Toto.</small></span></a>
+<a class="bn-item" href="benchmarks/"><span class="bn-label">10<br>Results</span><span><b>Benchmarks</b><small>Accuracy, calibration of the paths, and speed.</small></span></a>
+<a class="bn-item" href="onnx-contract/"><span class="bn-label">11<br>Reference</span><span><b>The ONNX contract</b><small>Serving Bantham from anything that runs ONNX.</small></span></a>
+<a class="bn-item" href="api/"><span class="bn-label">12<br>Reference</span><span><b>API reference</b><small>The public classes and modules, in one place.</small></span></a></p>
+</div>
+</div>
+</section>
+<section class="bn-band bn-band--night bn-close">
+<h2 id="engineering-beyond-the-unknown">Engineering beyond the unknown.<a class="headerlink" href="#engineering-beyond-the-unknown" title="Permanent link">&para;</a></h2>
+<p>Bantham is one of the models in digiLab's Uncertainty Engine, where a guide is fitted to an asset's own history and a forecast is monitored once it is in service.</p>
+<div class="bn-actions">
+<p><a class="md-button md-button--primary" href="uncertainty-engine/">The Uncertainty Engine</a>
+<a class="md-button bn-out" href="https://digilab.ai">digilab.ai</a></p>
+</div>
+<p><span class="bn-wordmark" aria-hidden="true">Bantham</span></p>
+</section>
+</div>
 
 
 
@@ -908,8 +1304,13 @@
 
 
 
+  
+  
 
 
+
+
+  
 
 
 
@@ -921,11 +1322,19 @@
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
       </main>
       
         <footer class="md-footer">
   
     
+      
+        
       
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
@@ -954,7 +1363,7 @@
       <div class="md-copyright">
   
     <div class="md-copyright__highlight">
-      Copyright &copy; digiLab Solutions Ltd. Apache-2.0.
+      &copy; digiLab Solutions Ltd &middot; Apache-2.0
     </div>
   
   
@@ -978,10 +1387,12 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["content.code.copy", "navigation.sections", "navigation.footer", "search.suggest"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["content.code.copy", "navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "toc.follow"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="javascripts/bantham.js"></script>
       
         <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
       
