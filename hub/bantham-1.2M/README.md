@@ -28,7 +28,7 @@ with no PyTorch.
 - **Code and docs:** [github.com/digiLab-ai/bantham](https://github.com/digiLab-ai/bantham)
 - **Install:** `pip install "bantham[hub]"`
 - **Licence:** Apache-2.0, code and weights
-- **Report:** *Bantham v0: small probabilistic forecasters for engineering time series*
+- **Report:** *Bantham: a set of small probabilistic forecasters for engineering time series*
   (arXiv link to follow)
 - **The other member of the set:** [digiLab-ai/bantham-4.7M](https://huggingface.co/digiLab-ai/bantham-4.7M).
   Bantham-4.7M is more accurate and costs about two to three times the CPU time.
@@ -187,7 +187,7 @@ from digiLab through the [Uncertainty Engine](https://digilab.ai).
 
 ```bibtex
 @techreport{bantham2026v0,
-  title       = {Bantham v0: small probabilistic forecasters for engineering time series},
+  title       = {Bantham: a set of small probabilistic forecasters for engineering time series},
   author      = {Corbett, A. and Dodwell, T. and Van den Elsen, C.},
   institution = {digiLab},
   year        = {2026},

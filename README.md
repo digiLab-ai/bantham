@@ -127,7 +127,7 @@ Bantham is the open model. The pre-trained guides, the hard projection, the even
 
 ## Citing
 
-A. Corbett, T. Dodwell and C. Van den Elsen, *Bantham v0: small probabilistic forecasters for engineering time series*, digiLab technical report, December 2026. The arXiv link will be added here and to [`CITATION.cff`](CITATION.cff) when the report is posted.
+A. Corbett, T. Dodwell and C. Van den Elsen, *Bantham: a set of small probabilistic forecasters for engineering time series*, digiLab technical report, December 2026. The arXiv link will be added here and to [`CITATION.cff`](CITATION.cff) when the report is posted.
 
 ## Licence
 

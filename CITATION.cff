@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use Bantham, please cite the technical report (arXiv identifier to follow)."
-title: "Bantham v0: small probabilistic forecasters for engineering time series"
+title: "Bantham: a set of small probabilistic forecasters for engineering time series"
 type: software
 authors:
   - family-names: Corbett
@@ -25,7 +25,7 @@ keywords:
   - uncertainty quantification
 preferred-citation:
   type: report
-  title: "Bantham v0: small probabilistic forecasters for engineering time series"
+  title: "Bantham: a set of small probabilistic forecasters for engineering time series"
   authors:
     - family-names: Corbett
       given-names: Andrew
